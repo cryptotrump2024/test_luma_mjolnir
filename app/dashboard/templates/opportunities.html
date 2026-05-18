@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+
+{% block title %}Luma DealFlow — Opportunities{% endblock %}
+{% block page_title %}Opportunities{% endblock %}
+
+{% block content %}
+
+<!-- Filter Tabs -->
+<div class="filter-tabs">
+  <a href="/opportunities?queue=all" class="filter-tab {% if queue == 'all' %}active{% endif %}">All</a>
+  <a href="/opportunities?queue=principal" class="filter-tab tab-principal {% if queue == 'principal' %}active{% endif %}">&#x1F7E2; Principal (≥7)</a>
+  <a href="/opportunities?queue=triage" class="filter-tab tab-triage {% if queue == 'triage' %}active{% endif %}">&#x1F7E1; Triage (4–7)</a>
+  <a href="/opportunities?queue=archive" class="filter-tab tab-archive {% if queue == 'archive' %}active{% endif %}">&#x1F534; Archive (&lt;4)</a>
+  <a href="/opportunities?queue=excluded" class="filter-tab tab-excluded {% if queue == 'excluded' %}active{% endif %}">&#x26AB; Excluded</a>
+</div>
+
+<!-- Opportunities Table -->
+<div class="card" style="padding: 0; overflow: hidden;">
+  <div style="padding: 16px 20px; border-bottom: 1px solid var(--border-secondary); display: flex; align-items: center; justify-content: space-between;">
+    <div>
+      <div style="font-size: 14px; font-weight: 600; color: var(--text-primary);">{{ queue_label }}</div>
+      <div style="font-size: 11px; color: var(--text-disabled); margin-top: 2px;">{{ opportunities|length }} records</div>
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-sm btn-primary" onclick="openModal('newDealModal')">+ New Deal</button>
+      <button class="btn btn-sm btn-outline">&#x21C5; Sort</button>
+    </div>
+  </div>
+
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Project</th>
+        <th class="col-narrow">Type</th>
+        <th>Tags</th>
+        <th class="col-narrow">PLOS</th>
+        <th>Source</th>
+        <th class="col-narrow">Owner</th>
+        <th class="col-narrow">Status</th>
+        <th class="col-narrow">Enrichment</th>
+        <th class="col-narrow">Outreach</th>
+        <th class="col-narrow">Created</th>
+        <th class="col-narrow">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for opp in opportunities %}
+      <tr class="{% if opp.route == 'principal' %}row-principal{% elif opp.route == 'triage' %}row-triage{% elif opp.route == 'archive' %}row-archive{% elif opp.route == 'excluded' %}row-excluded{% endif %}">
+        <!-- Project -->
+        <td class="col-project">
+          <a href="/opportunities/{{ opp.id }}">
+            <div class="project-name">{{ opp.project_name }}</div>
+            <div class="project-ticker">{{ opp.ticker }}</div>
+          </a>
+        </td>
+
+        <!-- Type -->
+        <td class="col-narrow">
+          {% if opp.type == 'project' %}
+            <span class="badge badge-blue">Project</span>
+          {% elif opp.type == 'counterparty' %}
+            <span class="badge badge-purple">Counter</span>
+          {% elif opp.type == 'fund' %}
+            <span class="badge badge-green">Fund</span>
+          {% else %}
+            <span class="badge badge-gray">{{ opp.type }}</span>
+          {% endif %}
+        </td>
+
+        <!-- Tags -->
+        <td>
+          {% if opp.pillar_tags %}
+            {% for tag in opp.pillar_tags %}
+              <span class="tag-pill
+                {%- if tag in ('otc', 'rootdata') %} tag-pill-green
+                {%- elif tag in ('lending', 'defillama') %} tag-pill-blue
+                {%- elif tag in ('mm', 'coingecko') %} tag-pill-purple
+                {%- elif tag == 'liquidation' %} tag-pill-red
+                {%- elif tag in ('primary', 'twitter', 'apollo') %} tag-pill-cyan
+                {%- elif tag in ('secondaries', 'hunter') %} tag-pill-pink
+                {%- else %} tag-pill-gray
+                {%- endif -%}
+              ">{{ tag }}</span>
+            {% endfor %}
+          {% else %}<span style="color:var(--text-disabled);font-size:11px;">—</span>{% endif %}
+        </td>
+
+        <!-- PLOS -->
+        <td class="col-narrow">
+          {% if opp.plos >= 7 %}
+            <span class="score-pill score-high">{{ opp.plos }}</span>
+          {% elif opp.plos >= 4 %}
+            <span class="score-pill score-mid">{{ opp.plos }}</span>
+          {% else %}
+            <span class="score-pill score-low">{{ opp.plos }}</span>
+          {% endif %}
+        </td>
+
+        <!-- Source -->
+        <td>
+          {% if opp.source == 'twitter' or opp.source == 'twitter_dm' %}
+            <span class="source-badge source-twitter">&#x1F426; Twitter</span>
+          {% elif opp.source == 'telegram_group' or opp.source == 'telegram_dm' %}
+            <span class="source-badge source-telegram">&#x2709; Telegram</span>
+          {% elif opp.source == 'email' %}
+            <span class="source-badge source-email">&#x2709; Email</span>
+          {% elif opp.source == 'web_form' %}
+            <span class="source-badge source-web_form">&#x1F4CB; Form</span>
+          {% elif opp.source == 'linkedin' %}
+            <span class="source-badge source-linkedin">&#x1F91D; LinkedIn</span>
+          {% elif opp.source == 'manual_paste' %}
+            <span class="source-badge source-manual">&#x1F4CB; Manual</span>
+          {% elif opp.source == 'outbound' %}
+            <span class="source-badge source-outbound">&#x1F3AF; Outbound</span>
+          {% else %}
+            <span class="source-badge source-manual">{{ opp.source }}</span>
+          {% endif %}
+        </td>
+
+        <!-- Owner -->
+        <td class="col-narrow">
+          {% if opp.assigned_to %}
+            <span class="badge badge-amber" style="text-transform:capitalize;">{{ opp.assigned_to }}</span>
+          {% else %}
+            <span style="font-size:11px;color:var(--text-disabled);">—</span>
+          {% endif %}
+        </td>
+
+        <!-- Status -->
+        <td class="col-narrow">
+          {% if opp.status == 'new' %}
+            <span class="badge badge-blue">New</span>
+          {% elif opp.status == 'screening' %}
+            <span class="badge badge-cyan">Screening</span>
+          {% elif opp.status == 'due_diligence' %}
+            <span class="badge badge-purple">Due Dill</span>
+          {% elif opp.status == 'term_sheet' %}
+            <span class="badge badge-amber">Term Sheet</span>
+          {% elif opp.status == 'closed_won' %}
+            <span class="badge badge-green">Won</span>
+          {% elif opp.status == 'closed_lost' %}
+            <span class="badge badge-red">Lost</span>
+          {% elif opp.status == 'paused' %}
+            <span class="badge badge-gray">Paused</span>
+          {% elif opp.status == 'enriching' %}
+            <span class="badge badge-yellow">Enriching</span>
+          {% elif opp.status == 'scored' %}
+            <span class="badge badge-purple">Scored</span>
+          {% elif opp.status == 'routing' %}
+            <span class="badge badge-amber">Routing</span>
+          {% elif opp.status == 'archived' %}
+            <span class="badge badge-gray">Archived</span>
+          {% elif opp.status == 'excluded' %}
+            <span class="badge badge-red">Excluded</span>
+          {% else %}
+            <span class="badge badge-gray">{{ opp.status or 'New' }}</span>
+          {% endif %}
+        </td>
+
+        <!-- Enrichment -->
+        <td class="col-narrow">
+          {% if opp.enrichment_status == 'completed' %}
+            <span class="badge badge-green">Done</span>
+          {% elif opp.enrichment_status == 'in_progress' %}
+            <span class="badge badge-yellow">In Prog</span>
+          {% elif opp.enrichment_status == 'pending' %}
+            <span class="badge badge-gray">Pending</span>
+          {% elif opp.enrichment_status == 'failed' %}
+            <span class="badge badge-red">Failed</span>
+          {% endif %}
+        </td>
+
+        <!-- Outreach -->
+        <td class="col-narrow">
+          {% if opp.outreach_status == 'replied' %}
+            <span class="badge badge-green">Replied</span>
+          {% elif opp.outreach_status == 'sent' %}
+            <span class="badge badge-blue">Sent</span>
+          {% elif opp.outreach_status == 'drafted' %}
+            <span class="badge badge-yellow">Draft</span>
+          {% elif opp.outreach_status == 'bounced' %}
+            <span class="badge badge-red">Bounce</span>
+          {% else %}
+            <span class="badge badge-gray">{{ opp.outreach_status }}</span>
+          {% endif %}
+        </td>
+
+        <!-- Created -->
+        <td class="col-narrow">
+          <span style="font-size: 11px; color: var(--text-disabled);">
+            {% if opp.created_at %}
+              {{ opp.created_at[:10] }}
+            {% else %}—{% endif %}
+          </span>
+        </td>
+
+        <!-- Actions -->
+        <td class="col-narrow">
+          <div class="btn-group" style="gap: 4px;">
+            <a href="/opportunities/{{ opp.id }}" class="btn btn-sm btn-outline" title="View">&#x1F50D;</a>
+            <button class="btn btn-sm btn-outline" title="Enrich" onclick="triggerEnrich('{{ opp.id }}')">&#x1F9EA;</button>
+            <button class="btn btn-sm btn-outline" title="Score" onclick="triggerScore('{{ opp.id }}')">&#x2605;</button>
+            {% if user and user.access_role == 'admin' %}
+            <button class="btn btn-sm btn-outline" title="Delete" onclick="triggerDelete('{{ opp.id }}', '{{ opp.project_name }}')" style="color:var(--danger);">&#x1F5D1;</button>
+            {% endif %}
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% if opportunities|length == 0 %}
+  <div style="padding: 48px; text-align: center; color: var(--text-disabled); font-size: 13px;">
+    No opportunities found in this queue.
+  </div>
+  {% endif %}
+
+  <!-- Record count -->
+  {% if opportunities|length > 0 %}
+  <div style="padding: 12px 20px; border-top: 1px solid var(--border-secondary); display: flex; align-items: center; justify-content: space-between;">
+    <span style="font-size: 11px; color: var(--text-disabled);">Showing {{ opportunities|length }} records</span>
+  </div>
+  {% endif %}
+</div>
+
+{% block extra_js %}
+<script>
+async function triggerEnrich(id) {
+  try { await api('POST', '/opportunities/' + id + '/enrich'); showToast('Enrichment queued', 'success'); setTimeout(()=>window.location.href = window.location.href,600); }
+  catch(e) { showToast('Error: ' + e.message, 'error'); }
+}
+async function triggerScore(id) {
+  try { await api('POST', '/opportunities/' + id + '/score'); showToast('Scoring complete', 'success'); setTimeout(()=>window.location.href = window.location.href,600); }
+  catch(e) { showToast('Error: ' + e.message, 'error'); }
+}
+async function triggerDelete(id, name) {
+  if (!confirm('Delete "' + name + '"?')) return;
+  try { await api('DELETE', '/opportunities/' + id); showToast('Deleted', 'success'); setTimeout(()=>window.location.href = window.location.href,400); }
+  catch(e) { showToast('Error: ' + e.message, 'error'); }
+}
+</script>
+{% endblock %}
+{% endblock %}

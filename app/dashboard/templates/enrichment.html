@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}Luma DealFlow — Enrichment{% endblock %}
+{% block page_title %}Enrichment{% endblock %}
+
+{% block content %}
+
+<!-- Enrichment Stats -->
+<div class="stats-grid" style="grid-template-columns: repeat(4, 1fr);">
+  <div class="stat-card">
+    <div class="stat-label">Total Enriched</div>
+    <div class="stat-value">{{ enrichment_stats.total_enriched }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Pending</div>
+    <div class="stat-value accent">{{ enrichment_stats.pending }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Failed</div>
+    <div class="stat-value danger">{{ enrichment_stats.failed }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Total Records</div>
+    <div class="stat-value">{{ enrichment_stats.sources[0].total if enrichment_stats.sources else 0 }}</div>
+  </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="section">
+  <div class="quick-actions">
+    <button class="btn btn-primary" onclick="runBulkEnrichment()">&#x25B6; Run All Pending</button>
+    <button class="btn btn-secondary" onclick="alert('Retry requires enrichment orchestrator')">&#x21BB; Retry Failed</button>
+    <button class="btn btn-outline" onclick="alert('Configure in .env')">&#x2699; Configure Sources</button>
+  </div>
+</div>
+
+<!-- Two Column Layout -->
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+
+  <!-- Source-by-Source Hit Rate -->
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Source Performance</div>
+        <div class="card-subtitle">Hit rates by enrichment source</div>
+      </div>
+    </div>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Source</th>
+          <th class="col-narrow">Total</th>
+          <th class="col-narrow">Hits</th>
+          <th class="col-narrow">Hit Rate</th>
+          <th>Performance</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for source in enrichment_stats.sources %}
+        <tr>
+          <td style="font-weight: 600;">{{ source.name }}</td>
+          <td class="col-narrow">{{ source.total }}</td>
+          <td class="col-narrow" style="color: var(--success-light); font-weight: 600;">{{ source.hits }}</td>
+          <td class="col-narrow" style="font-weight: 600;">{{ source.hit_rate }}%</td>
+          <td>
+            <div class="progress-track">
+              {% if source.hit_rate >= 85 %}
+                <div class="progress-fill green" style="width: {{ source.hit_rate }}%;"></div>
+              {% elif source.hit_rate >= 60 %}
+                <div class="progress-fill amber" style="width: {{ source.hit_rate }}%;"></div>
+              {% else %}
+                <div class="progress-fill red" style="width: {{ source.hit_rate }}%;"></div>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Recent Enrichment Runs -->
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Recent Enrichment Runs</div>
+        <div class="card-subtitle">Last 5 runs</div>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px;">
+      {% for run in enrichment_stats.recent_runs %}
+      <div style="padding: 12px 16px; background: var(--bg-header); border: 1px solid var(--border-secondary); border-radius: 8px;">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            {% if run.status == 'success' %}
+              <span class="status-dot success"></span>
+            {% elif run.status == 'partial' %}
+              <span class="status-dot pending"></span>
+            {% else %}
+              <span class="status-dot failed"></span>
+            {% endif %}
+            <span style="font-size: 13px; font-weight: 600; color: var(--text-primary);">{{ run.record }}</span>
+          </div>
+          {% if run.status == 'success' %}
+            <span class="badge badge-green">Success</span>
+          {% elif run.status == 'partial' %}
+            <span class="badge badge-yellow">Partial</span>
+          {% else %}
+            <span class="badge badge-red">Failed</span>
+          {% endif %}
+        </div>
+        <div style="display: flex; align-items: center; gap: 16px; font-size: 11px; color: var(--text-disabled);">
+          <span>Sources hit: {{ run.sources_hit }}/6</span>
+          <span>Sources: {{ run.sources_hit }}/5</span>
+          <span>{{ run.timestamp[11:16] }}</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+
+<!-- Bottom: Source-by-Source Bar Chart -->
+<div class="card" style="margin-top: 20px;">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Hit Rate Comparison</div>
+      <div class="card-subtitle">Visual comparison across enrichment sources</div>
+    </div>
+  </div>
+  <div class="bar-chart">
+    {% for source in enrichment_stats.sources %}
+    <div class="bar-row">
+      <div class="bar-label">{{ source.name }}</div>
+      <div class="bar-track">
+        {% if source.hit_rate >= 85 %}
+          <div class="bar-fill green" style="width: {{ source.hit_rate }}%;"></div>
+        {% elif source.hit_rate >= 60 %}
+          <div class="bar-fill yellow" style="width: {{ source.hit_rate }}%;"></div>
+        {% else %}
+          <div class="bar-fill red" style="width: {{ source.hit_rate }}%;"></div>
+        {% endif %}
+      </div>
+      <div class="bar-value">{{ source.hit_rate }}%</div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+{% block extra_js %}
+<script>
+async function runBulkEnrichment() {
+  showToast('Refreshing data...', 'success');
+  window.location.href = window.location.href;
+}
+</script>
+{% endblock %}
+{% endblock %}

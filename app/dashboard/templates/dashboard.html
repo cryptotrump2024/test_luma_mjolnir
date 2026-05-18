@@ -1,0 +1,305 @@
+{% extends "base.html" %}
+
+{% block title %}Luma DealFlow — Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- Stats Cards -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-label">Total Leads</div>
+    <div class="stat-value">{{ stats.total_leads }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Pending Enrichment</div>
+    <div class="stat-value accent">{{ stats.pending_enrichment }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Principal Queue</div>
+    <div class="stat-value success">{{ stats.principal_queue }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Triage Queue</div>
+    <div class="stat-value">{{ stats.triage_queue }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Reply Rate</div>
+    <div class="stat-value accent">{{ stats.reply_rate }}%</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Avg PLOS</div>
+    <div class="stat-value">{{ stats.avg_plos }}</div>
+  </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="section">
+  <div class="quick-actions">
+    <button class="btn btn-primary" onclick="openModal('newDealModal')">&#9998; New Deal</button>
+    <button class="btn btn-secondary" onclick="runBulkEnrichment()">&#9851; Run Enrichment</button>
+    <button class="btn btn-secondary" onclick="runBulkScoring()">&#9734; Run Scoring</button>
+    <a href="/opportunities" class="btn btn-outline">&#10148; Route Deals</a>
+  </div>
+</div>
+
+<!-- System Health -->
+<div class="section">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">System Status</div>
+        <div class="card-subtitle">Live integration status</div>
+      </div>
+    </div>
+    <div class="detail-grid">
+      <div class="detail-field">
+        <div class="detail-field-label">Airtable Database</div>
+        <div class="detail-field-value" style="color: var(--success-light);">&#9679; Connected ({{ stats.total_leads }} records)</div>
+      </div>
+      <div class="detail-field">
+        <div class="detail-field-label">Enrichment Queue</div>
+        <div class="detail-field-value" style="{% if stats.pending_enrichment > 0 %}color: var(--warning-light);{% else %}color: var(--success-light);{% endif %}">&#9679; {{ stats.pending_enrichment }} pending</div>
+      </div>
+      <div class="detail-field">
+        <div class="detail-field-label">Outreach Queue</div>
+        <div class="detail-field-value" style="{% if stats.outreach_sent_today > 0 %}color: var(--success-light);{% else %}color: var(--text-disabled);{% endif %}">&#9679; {{ stats.outreach_sent_today }} sent today</div>
+      </div>
+      <div class="detail-field">
+        <div class="detail-field-label">Enriched Today</div>
+        <div class="detail-field-value" style="{% if stats.enriched_today > 0 %}color: var(--success-light);{% else %}color: var(--text-disabled);{% endif %}">&#9679; {{ stats.enriched_today }} completed</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Charts Row -->
+<div class="section">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">PLOS Distribution</div>
+        <div class="card-subtitle">Score breakdown across all scored deals</div>
+      </div>
+    </div>
+    {% set scored_opps = opportunities | selectattr('plos', 'defined') | list %}
+    {% if scored_opps %}
+      {% set buckets = [0, 0, 0, 0, 0] %}
+      {% for o in scored_opps %}
+        {% if o.plos >= 8 %}{% set _ = buckets.__setitem__(4, buckets[4] + 1) %}
+        {% elif o.plos >= 6 %}{% set _ = buckets.__setitem__(3, buckets[3] + 1) %}
+        {% elif o.plos >= 4 %}{% set _ = buckets.__setitem__(2, buckets[2] + 1) %}
+        {% elif o.plos >= 2 %}{% set _ = buckets.__setitem__(1, buckets[1] + 1) %}
+        {% else %}{% set _ = buckets.__setitem__(0, buckets[0] + 1) %}
+        {% endif %}
+      {% endfor %}
+      {% set max_bucket = [buckets[0], buckets[1], buckets[2], buckets[3], buckets[4]] | max %}
+      {% set max_bucket = max_bucket if max_bucket > 0 else 1 %}
+    <div class="bar-chart">
+      <div class="bar-row">
+        <div class="bar-label">0–1.9</div>
+        <div class="bar-track"><div class="bar-fill red" style="width: {{ (buckets[0] / max_bucket * 100) | int }}%;"></div></div>
+        <div class="bar-value">{{ buckets[0] }}</div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label">2–3.9</div>
+        <div class="bar-track"><div class="bar-fill red" style="width: {{ (buckets[1] / max_bucket * 100) | int }}%;"></div></div>
+        <div class="bar-value">{{ buckets[1] }}</div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label">4–5.9</div>
+        <div class="bar-track"><div class="bar-fill yellow" style="width: {{ (buckets[2] / max_bucket * 100) | int }}%;"></div></div>
+        <div class="bar-value">{{ buckets[2] }}</div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label">6–7.9</div>
+        <div class="bar-track"><div class="bar-fill yellow" style="width: {{ (buckets[3] / max_bucket * 100) | int }}%;"></div></div>
+        <div class="bar-value">{{ buckets[3] }}</div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label">8–10</div>
+        <div class="bar-track"><div class="bar-fill green" style="width: {{ (buckets[4] / max_bucket * 100) | int }}%;"></div></div>
+        <div class="bar-value">{{ buckets[4] }}</div>
+      </div>
+    </div>
+    {% else %}
+    <div style="padding: 32px; text-align: center; color: var(--text-disabled); font-size: 13px;">No scored deals yet.</div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Two Column Layout: Recent Opportunities + Recent Enrichment -->
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px;">
+  <!-- Recent Opportunities -->
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Recent Opportunities</div>
+        <div class="card-subtitle">Last 20 deals processed</div>
+      </div>
+      <a href="/opportunities" class="btn btn-sm btn-outline">View All</a>
+    </div>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Project</th>
+          <th>Tags</th>
+          <th class="col-narrow">PLOS</th>
+          <th>Source</th>
+          <th class="col-narrow">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for opp in opportunities[:20] %}
+        <tr class="{% if opp.route == 'principal' %}row-principal{% elif opp.route == 'triage' %}row-triage{% elif opp.route == 'archive' %}row-archive{% elif opp.route == 'excluded' %}row-excluded{% endif %}">
+          <td class="col-project">
+            <a href="/opportunities/{{ opp.id }}">
+              <div class="project-name">{{ opp.project_name }}</div>
+              <div class="project-ticker">{{ opp.ticker }}</div>
+            </a>
+          </td>
+          <td>
+            {% if opp.pillar_tags %}
+              {% for tag in opp.pillar_tags[:3] %}
+                <span class="tag-pill
+                  {%- if tag in ('otc', 'rootdata') %} tag-pill-green
+                  {%- elif tag in ('lending', 'defillama') %} tag-pill-blue
+                  {%- elif tag in ('mm', 'coingecko') %} tag-pill-purple
+                  {%- elif tag == 'liquidation' %} tag-pill-red
+                  {%- elif tag in ('primary', 'twitter', 'apollo') %} tag-pill-cyan
+                  {%- elif tag in ('secondaries', 'hunter') %} tag-pill-pink
+                  {%- else %} tag-pill-gray
+                  {%- endif -%}
+                ">{{ tag }}</span>
+              {% endfor %}
+              {% if opp.pillar_tags|length > 3 %}<span class="tag-pill tag-pill-gray">+{{ opp.pillar_tags|length - 3 }}</span>{% endif %}
+            {% else %}<span style="color: var(--text-disabled);font-size:11px;">—</span>{% endif %}
+          </td>
+          <td class="col-narrow">
+            {% if opp.plos >= 7 %}
+              <span class="score-pill score-high">{{ opp.plos }}</span>
+            {% elif opp.plos >= 4 %}
+              <span class="score-pill score-mid">{{ opp.plos }}</span>
+            {% else %}
+              <span class="score-pill score-low">{{ opp.plos }}</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if opp.source == 'twitter' or opp.source == 'twitter_dm' %}
+              <span class="source-badge source-twitter">&#x1F426; Twitter</span>
+            {% elif opp.source == 'telegram_group' or opp.source == 'telegram_dm' %}
+              <span class="source-badge source-telegram">&#x2709; Telegram</span>
+            {% elif opp.source == 'email' %}
+              <span class="source-badge source-email">&#x2709; Email</span>
+            {% elif opp.source == 'web_form' %}
+              <span class="source-badge source-web_form">&#x1F4CB; Form</span>
+            {% elif opp.source == 'linkedin' %}
+              <span class="source-badge source-linkedin">&#x1F91D; LinkedIn</span>
+            {% elif opp.source == 'manual_paste' %}
+              <span class="source-badge source-manual">&#x1F4CB; Manual</span>
+            {% elif opp.source == 'outbound' %}
+              <span class="source-badge source-outbound">&#x1F3AF; Outbound</span>
+            {% else %}
+              <span class="source-badge source-manual">{{ opp.source }}</span>
+            {% endif %}
+          </td>
+          <td class="col-narrow">
+            {% if opp.status == 'new' %}
+              <span class="badge badge-blue">New</span>
+            {% elif opp.status == 'enriching' %}
+              <span class="badge badge-yellow">Enriching</span>
+            {% elif opp.status == 'scored' %}
+              <span class="badge badge-purple">Scored</span>
+            {% elif opp.status == 'routing' %}
+              <span class="badge badge-amber">Routing</span>
+            {% elif opp.status == 'archived' %}
+              <span class="badge badge-gray">Archived</span>
+            {% elif opp.status == 'excluded' %}
+              <span class="badge badge-red">Excluded</span>
+            {% else %}
+              <span class="badge badge-gray">{{ opp.status }}</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Right Column: Activity + Reply Rate -->
+  <div>
+    <!-- Reply Rate Mini Chart -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Reply Rate</div>
+          <div class="card-subtitle">Current period</div>
+        </div>
+      </div>
+      <div style="display: flex; align-items: center; justify-content: center; height: 80px; padding-top: 10px;">
+        <div style="text-align: center;">
+          <div style="font-size: 32px; font-weight: 700; color: var(--accent);">{{ stats.reply_rate }}%</div>
+          <div style="font-size: 11px; color: var(--text-disabled);">of sent outreach received replies</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Recent Activity</div>
+          <div class="card-subtitle">Latest updates</div>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        {% for opp in opportunities[:5] %}
+        <div style="display: flex; gap: 10px; align-items: flex-start;">
+          <span style="font-size: 10px; color: var(--text-disabled); white-space: nowrap; margin-top: 2px;">{{ opp.updated_at[11:16] if opp.updated_at else '--:--' }}</span>
+          <div>
+            <div style="font-size: 12px; color: var(--text-secondary);">
+              <a href="/opportunities/{{ opp.id }}" style="color: var(--text-secondary);"><strong>{{ opp.project_name or 'Untitled' }}</strong></a>
+            </div>
+            <div style="font-size: 11px; color: var(--text-disabled);">
+              {% if opp.enrichment_status == 'complete' %}Enrichment complete
+              {% elif opp.outreach_status == 'replied' %}Reply received
+              {% elif opp.outreach_status == 'sequenced' %}Outreach sequenced
+              {% elif opp.plos %}Scored {{ opp.plos }} → {{ opp.route or 'Unrouted' }}
+              {% else %}Captured from {{ opp.source or 'unknown' }}
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        {% else %}
+        <div style="font-size: 12px; color: var(--text-disabled); padding: 8px 0;">No recent activity.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% block extra_js %}
+<script>
+async function runBulkEnrichment() {
+  const pending = {{ opportunities | selectattr('enrichment_status', 'equalto', 'pending') | list | tojson }};
+  if (!pending.length) { showToast('No pending deals to enrich', 'error'); return; }
+  showToast('Running enrichment on ' + pending.length + ' deals...', 'success');
+  for (const opp of pending) {
+    try { await api('POST', '/opportunities/' + opp.id + '/enrich'); } catch(e) {}
+  }
+  showToast('Enrichment complete', 'success');
+  setTimeout(() => window.location.href = window.location.href, 800);
+}
+async function runBulkScoring() {
+  const toScore = {{ opportunities | selectattr('plos', 'none') | list | tojson }};
+  if (!toScore.length) { showToast('No unscored deals', 'error'); return; }
+  showToast('Running scoring on ' + toScore.length + ' deals...', 'success');
+  for (const opp of toScore) {
+    try { await api('POST', '/opportunities/' + opp.id + '/score'); } catch(e) {}
+  }
+  showToast('Scoring complete', 'success');
+  setTimeout(() => window.location.href = window.location.href, 800);
+}
+</script>
+{% endblock %}
+{% endblock %}

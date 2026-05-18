@@ -1,0 +1,76 @@
+{
+  "t1": [
+    {
+      "name": "Yellow Capital",
+      "tier": "t1",
+      "pillars": ["otc", "mm"],
+      "min_ticket_usd": 500000,
+      "max_ticket_usd": 5000000,
+      "sectors": ["defi", "infrastructure"],
+      "chains": ["ethereum", "solana"],
+      "contacts": [
+        {
+          "name": "",
+          "email": "",
+          "telegram": ""
+        }
+      ],
+      "notes": "OTC desk, strong on ETH/SOL blocks"
+    },
+    {
+      "name": "OCB Group",
+      "tier": "t1",
+      "pillars": ["lending", "liquidation"],
+      "min_ticket_usd": 1000000,
+      "max_ticket_usd": 10000000,
+      "sectors": ["defi"],
+      "chains": ["ethereum", "arbitrum"],
+      "contacts": [
+        {
+          "name": "",
+          "email": "",
+          "telegram": ""
+        }
+      ],
+      "notes": "Token-backed lending specialist"
+    }
+  ],
+  "t2": [
+    {
+      "name": "Marex Financial",
+      "tier": "t2",
+      "pillars": ["primary", "secondaries"],
+      "min_ticket_usd": 250000,
+      "max_ticket_usd": 2000000,
+      "sectors": ["infrastructure", "gaming"],
+      "chains": ["ethereum", "solana", "avalanche"],
+      "contacts": [
+        {
+          "name": "",
+          "email": "",
+          "telegram": ""
+        }
+      ],
+      "notes": "Primary and secondary placements"
+    }
+  ],
+  "t3": [
+    {
+      "name": "DWF Labs",
+      "tier": "t3",
+      "pillars": ["mm", "primary"],
+      "min_ticket_usd": 100000,
+      "max_ticket_usd": 1000000,
+      "sectors": ["gaming", "ai", "defi"],
+      "chains": ["ethereum", "solana", "bsc"],
+      "contacts": [
+        {
+          "name": "",
+          "email": "",
+          "telegram": ""
+        }
+      ],
+      "notes": "Market making + primary"
+    }
+  ]
+}

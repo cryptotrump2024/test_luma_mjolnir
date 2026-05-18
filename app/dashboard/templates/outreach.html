@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+
+{% block title %}Luma DealFlow — Outreach{% endblock %}
+{% block page_title %}Outreach{% endblock %}
+
+{% block content %}
+
+<!-- Campaign Stats -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-label">Sent</div>
+    <div class="stat-value">{{ outreach_stats.sent }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Replied</div>
+    <div class="stat-value success">{{ outreach_stats.replied }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Opted Out</div>
+    <div class="stat-value danger">{{ outreach_stats.opted_out }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Reply Rate</div>
+    <div class="stat-value accent">{{ outreach_stats.reply_rate }}%</div>
+  </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="section">
+  <div class="quick-actions">
+    <button class="btn btn-primary" onclick="openModal('newDealModal')">&#x270D; New Deal</button>
+    <button class="btn btn-secondary" onclick="alert('Send requires Smartlead API key')">&#x25B6; Send Queued</button>
+    <button class="btn btn-outline" onclick="alert('Sequences in app/outreach/sequences.py')">&#x2699; Sequence Settings</button>
+  </div>
+</div>
+
+<!-- Two Column Layout -->
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+
+  <!-- Sequence Performance -->
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Sequence Performance</div>
+        <div class="card-subtitle">By variant</div>
+      </div>
+    </div>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Sequence</th>
+          <th class="col-narrow">Sent</th>
+          <th class="col-narrow">Replied</th>
+          <th class="col-narrow">Opt Out</th>
+          <th class="col-narrow">Rate</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for seq in outreach_stats.sequences %}
+        <tr>
+          <td style="font-weight: 600; font-size: 12px;">{{ seq.name }}</td>
+          <td class="col-narrow">{{ seq.sent }}</td>
+          <td class="col-narrow" style="color: var(--success-light); font-weight: 600;">{{ seq.replied }}</td>
+          <td class="col-narrow">{{ seq.opted_out }}</td>
+          <td class="col-narrow">
+            {% if seq.rate >= 25 %}
+              <span style="font-weight: 700; color: var(--success-light);">{{ seq.rate }}%</span>
+            {% elif seq.rate >= 15 %}
+              <span style="font-weight: 700; color: var(--warning-light);">{{ seq.rate }}%</span>
+            {% else %}
+              <span style="font-weight: 700; color: var(--danger-light);">{{ seq.rate }}%</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <!-- Sequence Rate Chart -->
+    <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border-secondary);">
+      <div class="bar-chart">
+        {% for seq in outreach_stats.sequences %}
+        <div class="bar-row">
+          <div class="bar-label" style="font-size: 10px;">{{ seq.name[:12] }}</div>
+          <div class="bar-track">
+            {% if seq.rate >= 25 %}
+              <div class="bar-fill green" style="width: {{ seq.rate * 3 }}%;"></div>
+            {% elif seq.rate >= 15 %}
+              <div class="bar-fill yellow" style="width: {{ seq.rate * 3 }}%;"></div>
+            {% else %}
+              <div class="bar-fill red" style="width: {{ seq.rate * 3 }}%;"></div>
+            {% endif %}
+          </div>
+          <div class="bar-value">{{ seq.rate }}%</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Replies -->
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Recent Replies</div>
+        <div class="card-subtitle">Latest responses with sentiment</div>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px;">
+      {% for reply in outreach_stats.recent_replies %}
+      <div style="padding: 14px 16px; background: var(--bg-header); border: 1px solid var(--border-secondary); border-radius: 8px;">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <div style="width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #334155, #475569); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: var(--text-secondary);">
+              {{ reply.contact[0] | upper }}
+            </div>
+            <div>
+              <div style="font-size: 12px; font-weight: 600; color: var(--text-primary);">{{ reply.project }}</div>
+              <div style="font-size: 11px; color: var(--text-disabled);">{{ reply.contact }}</div>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            {% if reply.sentiment == 'positive' %}
+              <span class="badge badge-green">Positive</span>
+            {% elif reply.sentiment == 'neutral' %}
+              <span class="badge badge-yellow">Neutral</span>
+            {% else %}
+              <span class="badge badge-red">Negative</span>
+            {% endif %}
+            <span style="font-size: 10px; color: var(--text-disabled);">{{ reply.time }}</span>
+          </div>
+        </div>
+        <div style="font-size: 12px; color: var(--text-muted); line-height: 1.5; padding-left: 38px;">
+          {{ reply.preview }}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+
+<!-- Reply Funnel -->
+<div class="card" style="margin-top: 20px;">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Reply Funnel</div>
+      <div class="card-subtitle">Sent → Replied pipeline</div>
+    </div>
+  </div>
+  <div style="display: flex; align-items: center; gap: 0; padding: 20px 40px;">
+    <!-- Sent -->
+    <div style="flex: 1; text-align: center;">
+      <div style="width: 80px; height: 80px; border-radius: 50%; background: var(--bg-card); border: 3px solid #f59e0b; display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto;">
+        <div style="font-size: 18px; font-weight: 700; color: var(--text-primary);">{{ outreach_stats.sent }}</div>
+        <div style="font-size: 9px; color: var(--text-muted); text-transform: uppercase;">Sent</div>
+      </div>
+    </div>
+    <!-- Arrow -->
+    <div style="flex: 0.5; display: flex; align-items: center; justify-content: center;">
+      <div style="height: 2px; background: linear-gradient(90deg, #f59e0b, #22c55e); flex: 1;"></div>
+      <div style="width: 0; height: 0; border-top: 6px solid transparent; border-bottom: 6px solid transparent; border-left: 8px solid #22c55e;"></div>
+    </div>
+    <!-- Replied -->
+    <div style="flex: 1; text-align: center;">
+      <div style="width: 80px; height: 80px; border-radius: 50%; background: var(--bg-card); border: 3px solid #22c55e; display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto;">
+        <div style="font-size: 18px; font-weight: 700; color: var(--success-light);">{{ outreach_stats.replied }}</div>
+        <div style="font-size: 9px; color: var(--text-muted); text-transform: uppercase;">Replied</div>
+      </div>
+    </div>
+  </div>
+  <!-- Conversion Labels -->
+  <div style="display: flex; align-items: center; gap: 0; padding: 0 40px 20px;">
+    <div style="flex: 1; text-align: center;">
+      <span style="font-size: 11px; color: var(--text-muted);">Reply rate: {{ outreach_stats.reply_rate }}%</span>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

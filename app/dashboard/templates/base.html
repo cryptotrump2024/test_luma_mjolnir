@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Luma DealFlow{% endblock %}</title>
+  <style>
+    /* ─── CSS Variables ────────────────────────────── */
+    :root {
+      --bg-page: #0b1120;
+      --bg-sidebar: #0f172a;
+      --bg-card: #1e293b;
+      --bg-input: #0f172a;
+      --bg-hover: rgba(245, 158, 11, 0.05);
+      --bg-active: rgba(245, 158, 11, 0.08);
+      --bg-header: #0f172a;
+      --bg-raw: #0f172a;
+      --bg-detail: #0f172a;
+      --bg-enrichment: #0f172a;
+      --bg-contact: #0f172a;
+      --bg-sequence: #0f172a;
+      --bg-collapse: #162032;
+      --bg-filter-tabs: #0f172a;
+      --bg-bar-track: #0f172a;
+      --bg-progress-track: #0f172a;
+      --bg-pill-check: #0f172a;
+      --bg-modal: #1e293b;
+      --bg-toast-success: #15803d;
+      --bg-toast-error: #b91c1c;
+      --bg-system-health: #1e293b;
+
+      --text-primary: #f1f5f9;
+      --text-secondary: #e2e8f0;
+      --text-muted: #94a3b8;
+      --text-disabled: #64748b;
+      --text-on-accent: #0f172a;
+
+      --border-primary: #1e293b;
+      --border-secondary: #334155;
+      --border-hover: #475569;
+
+      --accent: #f59e0b;
+      --accent-hover: #fbbf24;
+      --accent-text: #0f172a;
+
+      --success: #22c55e;
+      --success-light: #4ade80;
+      --danger: #ef4444;
+      --danger-light: #f87171;
+      --warning: #eab308;
+      --warning-light: #facc15;
+      --info: #3b82f6;
+      --info-light: #60a5fa;
+      --purple: #a855f7;
+      --purple-light: #c084fc;
+      --pink: #ec4899;
+      --pink-light: #f472b6;
+      --cyan: #06b6d4;
+      --cyan-light: #22d3ee;
+
+      --badge-green-bg: rgba(34, 197, 94, 0.15);
+      --badge-green-color: #4ade80;
+      --badge-yellow-bg: rgba(234, 179, 8, 0.15);
+      --badge-yellow-color: #facc15;
+      --badge-red-bg: rgba(239, 68, 68, 0.15);
+      --badge-red-color: #f87171;
+      --badge-blue-bg: rgba(59, 130, 246, 0.15);
+      --badge-blue-color: #60a5fa;
+      --badge-gray-bg: rgba(148, 163, 184, 0.12);
+      --badge-gray-color: #94a3b8;
+      --badge-purple-bg: rgba(168, 85, 247, 0.15);
+      --badge-purple-color: #c084fc;
+      --badge-amber-bg: rgba(245, 158, 11, 0.15);
+      --badge-amber-color: #fbbf24;
+      --badge-pink-bg: rgba(236, 72, 153, 0.15);
+      --badge-pink-color: #f472b6;
+      --badge-cyan-bg: rgba(6, 182, 212, 0.15);
+      --badge-cyan-color: #22d3ee;
+
+      --shadow-modal: 0 20px 60px rgba(0,0,0,0.4);
+    }
+
+    [data-theme="light"] {
+      --bg-page: #f8fafc;
+      --bg-sidebar: #ffffff;
+      --bg-card: #ffffff;
+      --bg-input: #f1f5f9;
+      --bg-hover: rgba(245, 158, 11, 0.08);
+      --bg-active: rgba(245, 158, 11, 0.14);
+      --bg-header: #ffffff;
+      --bg-raw: #f8fafc;
+      --bg-detail: #f8fafc;
+      --bg-enrichment: #f8fafc;
+      --bg-contact: #f8fafc;
+      --bg-sequence: #f8fafc;
+      --bg-collapse: #f1f5f9;
+      --bg-filter-tabs: #f1f5f9;
+      --bg-bar-track: #e2e8f0;
+      --bg-progress-track: #e2e8f0;
+      --bg-pill-check: #f1f5f9;
+      --bg-modal: #ffffff;
+      --bg-toast-success: #16a34a;
+      --bg-toast-error: #dc2626;
+      --bg-system-health: #f1f5f9;
+
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --text-disabled: #94a3b8;
+      --text-on-accent: #ffffff;
+
+      --border-primary: #e2e8f0;
+      --border-secondary: #cbd5e1;
+      --border-hover: #94a3b8;
+
+      --accent: #d97706;
+      --accent-hover: #b45309;
+      --accent-text: #ffffff;
+
+      --success: #16a34a;
+      --success-light: #15803d;
+      --danger: #dc2626;
+      --danger-light: #b91c1c;
+      --warning: #ca8a04;
+      --warning-light: #a16207;
+      --info: #2563eb;
+      --info-light: #1d4ed8;
+      --purple: #7c3aed;
+      --purple-light: #6d28d9;
+      --pink: #db2777;
+      --pink-light: #be185d;
+      --cyan: #0891b2;
+      --cyan-light: #0e7490;
+
+      --badge-green-bg: rgba(34, 197, 94, 0.10);
+      --badge-green-color: #15803d;
+      --badge-yellow-bg: rgba(234, 179, 8, 0.10);
+      --badge-yellow-color: #a16207;
+      --badge-red-bg: rgba(239, 68, 68, 0.10);
+      --badge-red-color: #b91c1c;
+      --badge-blue-bg: rgba(59, 130, 246, 0.10);
+      --badge-blue-color: #1d4ed8;
+      --badge-gray-bg: rgba(148, 163, 184, 0.12);
+      --badge-gray-color: #64748b;
+      --badge-purple-bg: rgba(168, 85, 247, 0.10);
+      --badge-purple-color: #6d28d9;
+      --badge-amber-bg: rgba(245, 158, 11, 0.10);
+      --badge-amber-color: #b45309;
+      --badge-pink-bg: rgba(236, 72, 153, 0.10);
+      --badge-pink-color: #be185d;
+      --badge-cyan-bg: rgba(6, 182, 212, 0.10);
+      --badge-cyan-color: #0e7490;
+
+      --shadow-modal: 0 20px 60px rgba(0,0,0,0.15);
+    }
+
+    /* ─── Reset & Base ─────────────────────────────── */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-secondary);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { text-decoration: none; color: inherit; }
+    ul { list-style: none; }
+
+    /* ─── Layout ───────────────────────────────────── */
+    .app-container { display: flex; min-height: 100vh; }
+
+    /* ─── Sidebar ──────────────────────────────────── */
+    .sidebar {
+      width: 240px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border-primary);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      z-index: 100;
+      overflow-y: auto;
+    }
+    .sidebar-logo {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border-primary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .sidebar-logo .logo-icon {
+      width: 32px; height: 32px;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+      color: #fff;
+    }
+    .sidebar-logo .logo-text {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.3px;
+    }
+    .sidebar-logo .logo-sub {
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    .sidebar-nav { flex: 1; padding: 12px 0; position: relative; z-index: 1; }
+    .sidebar-nav .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 24px;
+      font-size: 14px;
+      color: var(--text-muted);
+      transition: all 0.15s ease;
+      border-left: 3px solid transparent;
+      cursor: pointer;
+      pointer-events: auto;
+      position: relative;
+      z-index: 1;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    .sidebar-nav .nav-item:hover { background: var(--bg-hover); color: var(--text-secondary); }
+    .sidebar-nav .nav-item.active {
+      background: var(--bg-active);
+      color: var(--accent);
+      border-left-color: var(--accent);
+      font-weight: 600;
+    }
+    .sidebar-nav .nav-item .nav-icon { width: 20px; text-align: center; font-size: 16px; }
+    .sidebar-user {
+      padding: 12px 24px;
+      border-top: 1px solid var(--border-primary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .sidebar-user .user-avatar {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .sidebar-user .user-info { flex: 1; min-width: 0; }
+    .sidebar-user .user-name { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+    .sidebar-user .user-role { font-size: 10px; color: var(--text-muted); text-transform: capitalize; }
+    .sidebar-user .logout-btn {
+      font-size: 11px;
+      color: var(--text-disabled);
+      padding: 4px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--border-secondary);
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .sidebar-user .logout-btn:hover { color: var(--danger-light); border-color: var(--danger); }
+    .sidebar-footer {
+      padding: 16px 24px;
+      border-top: 1px solid var(--border-primary);
+      font-size: 11px;
+      color: var(--text-disabled);
+    }
+    .sidebar-footer .version { margin-bottom: 4px; }
+    .sidebar-footer .status-dot {
+      display: inline-block;
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+    .sidebar-footer .status-dot.online { background: var(--success); box-shadow: 0 0 6px rgba(34, 197, 94, 0.4); }
+    .sidebar-footer .status-dot.warning { background: var(--warning); box-shadow: 0 0 6px rgba(234, 179, 8, 0.4); }
+    .sidebar-footer .status-dot.offline { background: var(--danger); box-shadow: 0 0 6px rgba(239, 68, 68, 0.4); }
+
+    /* ─── Main Content ─────────────────────────────── */
+    .main-content {
+      flex: 1;
+      margin-left: 240px;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* ─── Header ───────────────────────────────────── */
+    .top-header {
+      height: 56px;
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .top-header .page-title { font-size: 18px; font-weight: 600; color: var(--text-primary); }
+    .top-header .header-right { display: flex; align-items: center; gap: 16px; }
+    .system-health {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 6px;
+      background: var(--bg-system-health);
+      color: var(--text-secondary);
+    }
+    .system-health .health-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+    }
+    .system-health .health-dot.good { background: var(--success); }
+    .system-health .health-dot.warn { background: var(--warning); }
+    .system-health .health-dot.error { background: var(--danger); }
+
+    /* Theme Toggle */
+    .theme-toggle {
+      background: transparent;
+      border: 1px solid var(--border-secondary);
+      color: var(--text-muted);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      transition: all 0.15s;
+    }
+    .theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ─── Content Area ─────────────────────────────── */
+    .content-body { flex: 1; padding: 24px 32px 32px; }
+
+    /* ─── Page Header ──────────────────────────────── */
+    .page-header { margin-bottom: 24px; }
+    .page-header h1 { font-size: 24px; font-weight: 700; color: var(--text-primary); margin-bottom: 4px; }
+    .page-header .page-subtitle { font-size: 13px; color: var(--text-muted); }
+
+    /* ─── Cards ────────────────────────────────────── */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-secondary);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .card-title { font-size: 14px; font-weight: 600; color: var(--text-primary); letter-spacing: 0.3px; text-transform: uppercase; }
+    .card-subtitle { font-size: 11px; color: var(--text-disabled); margin-top: 2px; font-weight: 400; text-transform: none; letter-spacing: 0; }
+
+    /* ─── Stat Cards ───────────────────────────────── */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-secondary);
+      border-radius: 10px;
+      padding: 16px 20px;
+      transition: border-color 0.15s;
+    }
+    .stat-card:hover { border-color: var(--border-hover); }
+    .stat-label { font-size: 11px; font-weight: 500; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+    .stat-value { font-size: 28px; font-weight: 700; color: var(--text-primary); letter-spacing: -0.5px; }
+    .stat-value.accent { color: var(--accent); }
+    .stat-value.success { color: var(--success); }
+    .stat-value.danger { color: var(--danger); }
+    .stat-change { font-size: 11px; margin-top: 4px; }
+    .stat-change.up { color: var(--success); }
+    .stat-change.down { color: var(--danger); }
+
+    /* ─── Tables ───────────────────────────────────── */
+    .data-table { width: 100%; border-collapse: collapse; }
+    .data-table thead th {
+      text-align: left;
+      padding: 10px 12px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid var(--border-secondary);
+      white-space: nowrap;
+    }
+    .data-table tbody td {
+      padding: 12px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border-primary);
+      vertical-align: middle;
+    }
+    .data-table tbody tr:last-child td { border-bottom: none; }
+    .data-table tbody tr:hover td { background: var(--bg-hover); }
+    .data-table .col-project { min-width: 160px; }
+    .data-table .col-project .project-name { font-weight: 600; color: var(--text-primary); }
+    .data-table .col-project .project-ticker { font-size: 11px; color: var(--text-disabled); margin-top: 1px; }
+    .data-table .col-narrow { width: 1%; white-space: nowrap; }
+
+    /* ─── Badges ───────────────────────────────────── */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+    }
+    .badge-green  { background: var(--badge-green-bg); color: var(--badge-green-color); box-shadow: 0 0 8px rgba(34,197,94,0.08); }
+    .badge-yellow { background: var(--badge-yellow-bg); color: var(--badge-yellow-color); box-shadow: 0 0 8px rgba(234,179,8,0.08); }
+    .badge-red    { background: var(--badge-red-bg); color: var(--badge-red-color); box-shadow: 0 0 8px rgba(239,68,68,0.08); }
+    .badge-blue   { background: var(--badge-blue-bg); color: var(--badge-blue-color); box-shadow: 0 0 8px rgba(59,130,246,0.08); }
+    .badge-gray   { background: var(--badge-gray-bg); color: var(--badge-gray-color); }
+    .badge-purple { background: var(--badge-purple-bg); color: var(--badge-purple-color); box-shadow: 0 0 8px rgba(168,85,247,0.08); }
+    .badge-amber  { background: var(--badge-amber-bg); color: var(--badge-amber-color); box-shadow: 0 0 8px rgba(245,158,11,0.08); }
+    .badge-pink   { background: var(--badge-pink-bg); color: var(--badge-pink-color); box-shadow: 0 0 8px rgba(236,72,153,0.08); }
+    .badge-cyan   { background: var(--badge-cyan-bg); color: var(--badge-cyan-color); box-shadow: 0 0 8px rgba(6,182,212,0.08); }
+
+    /* ─── Score Pill ───────────────────────────────── */
+    .score-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .score-high { background: var(--badge-green-bg); color: var(--badge-green-color); border: 2px solid rgba(34, 197, 94, 0.3); box-shadow: 0 0 12px rgba(34,197,94,0.15); }
+    .score-mid  { background: var(--badge-yellow-bg); color: var(--badge-yellow-color); border: 2px solid rgba(234, 179, 8, 0.3); box-shadow: 0 0 12px rgba(234,179,8,0.15); }
+    .score-low  { background: var(--badge-red-bg); color: var(--badge-red-color); border: 2px solid rgba(239, 68, 68, 0.3); box-shadow: 0 0 12px rgba(239,68,68,0.15); }
+
+    /* ─── Buttons ──────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn-primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-secondary { background: var(--border-secondary); color: var(--text-secondary); border-color: var(--border-hover); }
+    .btn-secondary:hover { background: var(--border-hover); }
+    .btn-outline { background: transparent; color: var(--text-muted); border-color: var(--border-hover); }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-success { background: var(--success); color: #fff; border-color: var(--success); }
+    .btn-danger  { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .btn-sm { padding: 5px 10px; font-size: 11px; }
+    .btn-group { display: flex; gap: 8px; }
+
+    /* ─── Filter Tabs ──────────────────────────────── */
+    .filter-tabs { display: flex; gap: 6px; margin-bottom: 20px; padding: 6px; background: var(--bg-filter-tabs); border-radius: 10px; width: fit-content; border: 1px solid var(--border-primary); }
+    .filter-tab {
+      padding: 7px 16px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s;
+      border: 1px solid transparent;
+      background: transparent;
+      font-family: inherit;
+      text-decoration: none;
+    }
+    .filter-tab:hover { color: var(--text-secondary); background: rgba(255,255,255,0.03); }
+    .filter-tab.active { background: var(--border-secondary); color: var(--text-primary); border-color: var(--border-hover); }
+    .filter-tab.tab-principal.active { background: var(--badge-green-bg); color: var(--badge-green-color); border-color: rgba(34, 197, 94, 0.3); }
+    .filter-tab.tab-triage.active { background: var(--badge-yellow-bg); color: var(--badge-yellow-color); border-color: rgba(234, 179, 8, 0.3); }
+    .filter-tab.tab-archive.active { background: var(--badge-red-bg); color: var(--badge-red-color); border-color: rgba(239, 68, 68, 0.3); }
+    .filter-tab.tab-excluded.active { background: var(--badge-gray-bg); color: var(--badge-gray-color); border-color: rgba(148, 163, 184, 0.3); }
+
+    /* ─── Source Badges ────────────────────────────── */
+    .source-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 6px; font-size: 11px; font-weight: 600; }
+    .source-twitter { background: rgba(6, 182, 212, 0.12); color: var(--cyan-light); }
+    .source-telegram { background: rgba(59, 130, 246, 0.12); color: var(--info-light); }
+    .source-email { background: rgba(168, 85, 247, 0.12); color: var(--purple-light); }
+    .source-linkedin { background: rgba(14, 165, 233, 0.12); color: #38bdf8; }
+    .source-web_form { background: rgba(100, 116, 139, 0.12); color: var(--text-muted); }
+    .source-manual { background: rgba(245, 158, 11, 0.12); color: var(--badge-amber-color); }
+    .source-outbound { background: rgba(236, 72, 153, 0.12); color: var(--pink-light); }
+
+    /* ─── Tag Pills ────────────────────────────────── */
+    .tag-pill { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 12px; font-size: 10px; font-weight: 600; text-transform: uppercase; margin-right: 4px; margin-bottom: 2px; }
+    .tag-pill-green  { background: var(--badge-green-bg); color: var(--badge-green-color); }
+    .tag-pill-blue   { background: var(--badge-blue-bg); color: var(--badge-blue-color); }
+    .tag-pill-purple { background: var(--badge-purple-bg); color: var(--badge-purple-color); }
+    .tag-pill-red    { background: var(--badge-red-bg); color: var(--badge-red-color); }
+    .tag-pill-cyan   { background: var(--badge-cyan-bg); color: var(--badge-cyan-color); }
+    .tag-pill-amber  { background: var(--badge-amber-bg); color: var(--badge-amber-color); }
+    .tag-pill-pink   { background: var(--badge-pink-bg); color: var(--badge-pink-color); }
+    .tag-pill-gray   { background: var(--badge-gray-bg); color: var(--badge-gray-color); }
+
+    /* ─── Row Route Indicators ─────────────────────── */
+    .row-principal td:first-child { border-left: 3px solid var(--success); }
+    .row-triage td:first-child { border-left: 3px solid var(--warning); }
+    .row-archive td:first-child { border-left: 3px solid var(--danger); }
+    .row-excluded td:first-child { border-left: 3px solid var(--text-disabled); }
+
+    /* ─── Bar Charts (CSS only) ────────────────────── */
+    .bar-chart { display: flex; flex-direction: column; gap: 10px; }
+    .bar-row { display: flex; align-items: center; gap: 12px; }
+    .bar-label { width: 100px; font-size: 11px; color: var(--text-muted); text-align: right; flex-shrink: 0; }
+    .bar-track { flex: 1; height: 22px; background: var(--bg-bar-track); border-radius: 4px; overflow: hidden; position: relative; }
+    .bar-fill { height: 100%; border-radius: 4px; transition: width 0.6s ease; }
+    .bar-fill.green  { background: linear-gradient(90deg, var(--success), var(--success-light)); }
+    .bar-fill.yellow { background: linear-gradient(90deg, var(--warning), var(--warning-light)); }
+    .bar-fill.red    { background: linear-gradient(90deg, var(--danger), var(--danger-light)); }
+    .bar-fill.blue   { background: linear-gradient(90deg, var(--info), var(--info-light)); }
+    .bar-fill.amber  { background: linear-gradient(90deg, #d97706, var(--accent)); }
+    .bar-value { width: 40px; font-size: 12px; font-weight: 600; color: var(--text-primary); flex-shrink: 0; }
+
+    /* ─── Progress Bars ────────────────────────────── */
+    .progress-track { width: 100%; height: 6px; background: var(--bg-progress-track); border-radius: 3px; overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 3px; transition: width 0.5s ease; }
+    .progress-fill.green { background: var(--success); }
+    .progress-fill.amber { background: var(--accent); }
+    .progress-fill.red   { background: var(--danger); }
+
+    /* ─── Status Indicators ────────────────────────── */
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+    .status-dot.success { background: var(--success); }
+    .status-dot.pending { background: var(--warning); }
+    .status-dot.failed  { background: var(--danger); }
+
+    /* ─── Collapsible Section ──────────────────────── */
+    .collapse-section { margin-bottom: 16px; }
+    .collapse-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: var(--bg-header);
+      border: 1px solid var(--border-secondary);
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: all 0.15s;
+      font-family: inherit;
+      width: 100%;
+    }
+    .collapse-toggle:hover { border-color: var(--border-hover); }
+    .collapse-toggle .chevron { transition: transform 0.2s; font-size: 11px; }
+    .collapse-toggle.open .chevron { transform: rotate(180deg); }
+    .collapse-content {
+      display: none;
+      padding: 16px;
+      border: 1px solid var(--border-secondary);
+      border-top: none;
+      border-radius: 0 0 8px 8px;
+      background: var(--bg-collapse);
+    }
+    .collapse-content.open { display: block; }
+
+    /* ─── Raw Text Block ───────────────────────────── */
+    .raw-text-block {
+      background: var(--bg-raw);
+      border: 1px solid var(--border-secondary);
+      border-radius: 8px;
+      padding: 16px;
+      font-size: 12px;
+      line-height: 1.7;
+      color: var(--text-muted);
+      white-space: pre-wrap;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    /* ─── Detail Grid ──────────────────────────────── */
+    .detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+    .detail-field { background: var(--bg-detail); border: 1px solid var(--border-secondary); border-radius: 8px; padding: 12px 16px; }
+    .detail-field-label { font-size: 10px; font-weight: 600; color: var(--text-disabled); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+    .detail-field-value { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+
+    /* ─── Enrichment Cards ─────────────────────────── */
+    .enrichment-card {
+      background: var(--bg-enrichment);
+      border: 1px solid var(--border-secondary);
+      border-radius: 8px;
+      padding: 16px;
+    }
+    .enrichment-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .enrichment-card-title { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+    .enrichment-card-body { font-size: 12px; color: var(--text-muted); line-height: 1.6; }
+    .enrichment-card-body .field-row { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid var(--border-primary); }
+    .enrichment-card-body .field-row:last-child { border-bottom: none; }
+    .enrichment-card-body .field-key { color: var(--text-disabled); }
+    .enrichment-card-body .field-val { color: var(--text-secondary); font-weight: 500; }
+
+    /* ─── Contact Cards ────────────────────────────── */
+    .contact-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--bg-contact);
+      border: 1px solid var(--border-secondary);
+      border-radius: 8px;
+      margin-bottom: 8px;
+    }
+    .contact-avatar {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .contact-info { flex: 1; }
+    .contact-name { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+    .contact-role { font-size: 11px; color: var(--text-disabled); }
+    .contact-email { font-size: 11px; color: var(--text-muted); }
+
+    /* ─── Sequence Preview ─────────────────────────── */
+    .sequence-step {
+      display: flex;
+      gap: 12px;
+      padding: 16px;
+      background: var(--bg-sequence);
+      border: 1px solid var(--border-secondary);
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+    .step-number {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: var(--border-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+    .step-content { flex: 1; }
+    .step-title { font-size: 12px; font-weight: 600; color: var(--text-primary); margin-bottom: 4px; }
+    .step-desc { font-size: 11px; color: var(--text-muted); line-height: 1.5; }
+
+    /* ─── Quick Actions ────────────────────────────── */
+    .quick-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+
+    /* ─── Section Spacing ──────────────────────────── */
+    .section { margin-bottom: 28px; }
+
+    /* ─── Sentiment Badges ─────────────────────────── */
+    .sentiment-positive .badge { background: var(--badge-green-bg); color: var(--badge-green-color); }
+    .sentiment-neutral  .badge { background: var(--badge-yellow-bg); color: var(--badge-yellow-color); }
+    .sentiment-negative .badge { background: var(--badge-red-bg); color: var(--badge-red-color); }
+
+    /* ─── Responsive ───────────────────────────────── */
+    @media (max-width: 768px) {
+      .sidebar { width: 60px; }
+      .sidebar-logo .logo-text, .sidebar-logo .logo-sub, .sidebar-nav .nav-item span { display: none; }
+      .sidebar-nav .nav-item { padding: 12px 18px; justify-content: center; }
+      .main-content { margin-left: 60px; }
+      .content-body { padding: 16px; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* ─── Scrollbar ────────────────────────────────── */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-hover); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-disabled); }
+
+    /* ─── Animations ───────────────────────────────── */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .card, .stat-card { animation: fadeIn 0.3s ease-out; }
+
+    /* ─── Modal ────────────────────────────────────── */
+    .modal { position: fixed; inset: 0; z-index: 200; display: none; align-items: center; justify-content: center; }
+    .modal-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,0.6); }
+    .modal-content { position: relative; background: var(--bg-modal); border: 1px solid var(--border-secondary); border-radius: 12px; width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow-modal); }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--border-secondary); }
+    .modal-body { padding: 20px; }
+    .modal-footer { display: flex; gap: 10px; justify-content: flex-end; padding: 16px 20px; border-top: 1px solid var(--border-secondary); }
+
+    /* ─── Forms ────────────────────────────────────── */
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group label { font-size: 12px; font-weight: 500; color: var(--text-muted); }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      background: var(--bg-input); border: 1px solid var(--border-secondary); border-radius: 6px;
+      padding: 8px 10px; color: var(--text-secondary); font-size: 13px; outline: none;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus { border-color: var(--accent); }
+    .form-group input::placeholder,
+    .form-group textarea::placeholder { color: var(--border-hover); }
+    .pill-check { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: #cbd5e1; cursor: pointer; background: var(--bg-pill-check); padding: 4px 10px; border-radius: 4px; border: 1px solid var(--border-secondary); }
+    .pill-check input { accent-color: var(--accent); }
+
+    /* ─── Toast ────────────────────────────────────── */
+    .toast { position: fixed; top: 20px; right: 20px; z-index: 300; padding: 12px 18px; border-radius: 8px; font-size: 13px; font-weight: 500; color: #fff; box-shadow: 0 4px 20px rgba(0,0,0,0.3); animation: fadeIn 0.2s ease-out; }
+    .toast.success { background: var(--bg-toast-success); }
+    .toast.error { background: var(--bg-toast-error); }
+
+    /* ─── Inline edit ──────────────────────────────── */
+    .edit-input { background: var(--bg-input); border: 1px solid var(--accent); border-radius: 4px; padding: 4px 8px; color: var(--text-secondary); font-size: 13px; width: 100%; }
+    .edit-actions { display: flex; gap: 6px; margin-top: 4px; }
+  </style>
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon">L</div>
+        <div>
+          <div class="logo-text">DealFlow</div>
+          <div class="logo-sub">Luma Capital</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="/" class="nav-item {% if active_page == 'dashboard' %}active{% endif %}">
+          <span class="nav-icon">&#9638;</span>
+          <span>Dashboard</span>
+        </a>
+        <a href="/opportunities" class="nav-item {% if active_page == 'opportunities' %}active{% endif %}">
+          <span class="nav-icon">&#9733;</span>
+          <span>Opportunities</span>
+        </a>
+        <a href="/enrichment" class="nav-item {% if active_page == 'enrichment' %}active{% endif %}">
+          <span class="nav-icon">&#9851;</span>
+          <span>Enrichment</span>
+        </a>
+        <a href="/outreach" class="nav-item {% if active_page == 'outreach' %}active{% endif %}">
+          <span class="nav-icon">&#9993;</span>
+          <span>Outreach</span>
+        </a>
+        <a href="/docs" class="nav-item" target="_blank">
+          <span class="nav-icon">&#9432;</span>
+          <span>API Docs</span>
+        </a>
+      </nav>
+
+      {% if user %}
+      <div class="sidebar-user">
+        <div class="user-avatar">{{ user.name[0] }}</div>
+        <div class="user-info">
+          <div class="user-name">{{ user.name }}</div>
+          <div class="user-role">{{ user.access_role }}</div>
+        </div>
+        <a href="/logout" class="logout-btn">Logout</a>
+      </div>
+      {% endif %}
+      <div class="sidebar-footer">
+        <div class="version">v2.0.0</div>
+        <div>
+          <span class="status-dot online"></span>
+          System Online
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <!-- Top Header -->
+      <header class="top-header">
+        <div class="page-title">{% block page_title %}Dashboard{% endblock %}</div>
+        <div class="header-right">
+          <div class="system-health">
+            <span class="health-dot good"></span>
+            <span>All Systems Operational</span>
+          </div>
+          <button class="theme-toggle" id="themeToggle" title="Toggle theme">&#9788;</button>
+        </div>
+      </header>
+
+      <!-- Page Content -->
+      <main class="content-body">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast" style="display:none;"></div>
+
+  <!-- New Deal Modal -->
+  <div id="newDealModal" class="modal" style="display:none;">
+    <div class="modal-backdrop" onclick="closeModal('newDealModal')"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 style="font-size:16px;font-weight:600;color:var(--text-primary);">&#9998; New Deal</h3>
+        <button class="btn btn-sm btn-outline" onclick="closeModal('newDealModal')">&times;</button>
+      </div>
+      <form id="newDealForm" onsubmit="return submitNewDeal(event)">
+        <div class="modal-body">
+          <!-- Basic Info -->
+          <div style="font-size:11px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:0.5px;margin:4px 0 8px;">Basic Info</div>
+          <div class="form-row">
+            <div class="form-group"><label>Project Name *</label><input type="text" name="project_name" required placeholder="e.g. Aether Finance"></div>
+            <div class="form-group"><label>Ticker</label><input type="text" name="ticker_symbol" placeholder="e.g. AETHER"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Lead Type</label>
+              <select name="lead_type"><option value="project">Project</option><option value="counterparty">Counterparty</option><option value="fund">Fund</option></select>
+            </div>
+            <div class="form-group"><label>Source</label>
+              <select name="source_channel"><option value="manual_paste">Manual Paste</option><option value="email">Email</option><option value="twitter">Twitter</option><option value="telegram_group">Telegram</option><option value="linkedin">LinkedIn</option><option value="web_form">Web Form</option><option value="outbound">Outbound</option></select>
+            </div>
+          </div>
+
+          <!-- Assignment & Workflow -->
+          <div style="font-size:11px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:0.5px;margin:14px 0 8px;">Assignment & Workflow</div>
+          <div class="form-row">
+            <div class="form-group"><label>Assigned To</label>
+              <select name="assigned_to">
+                <option value="">— Unassigned —</option>
+                <option value="luis">Luis</option>
+                <option value="martin">Martin</option>
+                <option value="paul">Paul</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Status</label>
+              <select name="status">
+                <option value="new">New</option>
+                <option value="screening">Screening</option>
+                <option value="due_diligence">Due Diligence</option>
+                <option value="term_sheet">Term Sheet</option>
+                <option value="closed_won">Closed Won</option>
+                <option value="closed_lost">Closed Lost</option>
+                <option value="paused">Paused</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Priority</label>
+              <select name="priority">
+                <option value="">—</option>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Tags (comma-separated)</label><input type="text" name="tags" placeholder="e.g. warm, referral, follow-up"></div>
+          </div>
+
+          <!-- URLs -->
+          <div style="font-size:11px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:0.5px;margin:14px 0 8px;">URLs & Socials</div>
+          <div class="form-row">
+            <div class="form-group"><label>Website</label><input type="url" name="website_url" placeholder="https://..."></div>
+            <div class="form-group"><label>Twitter Handle</label><input type="text" name="twitter_handle" placeholder="@handle"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Telegram Handle</label><input type="text" name="telegram_handle" placeholder="@handle"></div>
+            <div class="form-group"><label>Contact Telegram</label><input type="text" name="contact_telegram" placeholder="@handle"></div>
+          </div>
+
+          <!-- Financials -->
+          <div style="font-size:11px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:0.5px;margin:14px 0 8px;">Financials</div>
+          <div class="form-row">
+            <div class="form-group"><label>Raise Size (USD)</label><input type="number" name="raise_size_usd" placeholder="2000000"></div>
+            <div class="form-group"><label>Valuation (USD)</label><input type="number" name="valuation_usd" placeholder="15000000"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Round Stage</label>
+              <select name="round_stage"><option value="">—</option><option value="pre-seed">Pre-Seed</option><option value="seed">Seed</option><option value="series_a">Series A</option><option value="strategic">Strategic</option><option value="public">Public</option></select>
+            </div>
+            <div class="form-group"><label>Position Size (USD)</label><input type="number" name="position_size_usd" placeholder="Counterparty only"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Token to Move</label><input type="text" name="token_to_move" placeholder="e.g. AETHER"></div>
+            <div class="form-group"><label>Fund AUM (USD)</label><input type="number" name="fund_aum_usd" placeholder="Fund only"></div>
+          </div>
+
+          <!-- Contact -->
+          <div style="font-size:11px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:0.5px;margin:14px 0 8px;">Contact</div>
+          <div class="form-row">
+            <div class="form-group"><label>Contact Name</label><input type="text" name="contact_name" placeholder="e.g. Sarah Chen"></div>
+            <div class="form-group"><label>Contact Email</label><input type="email" name="contact_email" placeholder="sarah@example.com"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Contact Role</label>
+              <select name="contact_role"><option value="">—</option><option value="founder">Founder</option><option value="ceo">CEO</option><option value="bd">BD</option><option value="partnerships">Partnerships</option><option value="treasury">Treasury</option><option value="token">Token</option><option value="other">Other</option></select>
+            </div>
+            <div class="form-group"><label>Urgency Signal</label>
+              <select name="urgency_signal"><option value="">—</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select>
+            </div>
+          </div>
+
+          <!-- Classification -->
+          <div style="font-size:11px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:0.5px;margin:14px 0 8px;">Classification</div>
+          <div class="form-group">
+            <label>Pillar Tags</label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <label class="pill-check"><input type="checkbox" name="pillar_tags" value="otc"> OTC</label>
+              <label class="pill-check"><input type="checkbox" name="pillar_tags" value="lending"> Lending</label>
+              <label class="pill-check"><input type="checkbox" name="pillar_tags" value="mm"> MM</label>
+              <label class="pill-check"><input type="checkbox" name="pillar_tags" value="liquidation"> Liquidation</label>
+              <label class="pill-check"><input type="checkbox" name="pillar_tags" value="primary"> Primary</label>
+              <label class="pill-check"><input type="checkbox" name="pillar_tags" value="secondaries"> Secondaries</label>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Mandate Summary</label><input type="text" name="mandate_summary" placeholder="Fund mandate summary..."></div>
+            <div class="form-group"><label>Raw Summary</label><input type="text" name="raw_summary" placeholder="Short summary..."></div>
+          </div>
+          <div class="form-group"><label>Raw Deal Text</label><textarea name="raw_text" rows="3" placeholder="Paste the raw deal text here..."></textarea></div>
+
+          <!-- Scoring -->
+          <div style="font-size:11px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:0.5px;margin:14px 0 8px;">Scoring</div>
+          <div class="form-row">
+            <div class="form-group"><label>PLOS Score</label><input type="number" step="0.1" min="0" max="10" name="plos_score" placeholder="0–10"></div>
+            <div class="form-group"><label>Route</label>
+              <select name="route"><option value="">—</option><option value="principal">Principal</option><option value="triage">Triage</option><option value="archive">Archive</option></select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>PLOS Rationale</label><input type="text" name="plos_rationale" placeholder="Why this score..."></div>
+            <div class="form-group"><label>Exclusion Reason</label>
+              <select name="exclusion_reason"><option value="">—</option><option value="pseudonymous_no_track_record">Pseudonymous / No Track</option><option value="raise_too_small">Raise Too Small</option><option value="no_pillar_fit">No Pillar Fit</option><option value="sanctioned_jurisdiction">Sanctioned Jurisdiction</option><option value="rug_history">Rug History</option><option value="recently_closed_lost">Recently Closed-Lost</option><option value="token_security_fail">Token Security Fail</option></select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group" style="flex-direction:row;align-items:center;gap:8px;"><label><input type="checkbox" name="exclusion_flag" value="true" style="width:auto;"> Excluded</label></div>
+          </div>
+
+          <!-- Enrichment -->
+          <div style="font-size:11px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:0.5px;margin:14px 0 8px;">Enrichment Data</div>
+          <div class="form-row">
+            <div class="form-group"><label>Enrichment Status</label>
+              <select name="enrichment_status"><option value="pending">Pending</option><option value="partial">Partial</option><option value="complete">Complete</option><option value="failed">Failed</option></select>
+            </div>
+            <div class="form-group"><label>Outreach Status</label>
+              <select name="outreach_status"><option value="not_sent">Not Sent</option><option value="sequenced">Sequenced</option><option value="replied">Replied</option><option value="opted_out">Opted Out</option></select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Outreach Variant</label>
+              <select name="outreach_variant"><option value="">—</option><option value="project">Project</option><option value="counterparty">Counterparty</option><option value="fund">Fund</option></select>
+            </div>
+            <div class="form-group"><label>Market Cap (USD)</label><input type="number" name="market_cap_usd" placeholder="0"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>FDV (USD)</label><input type="number" name="fdv_usd" placeholder="0"></div>
+            <div class="form-group"><label>TVL (USD)</label><input type="number" name="tvl_usd" placeholder="0"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>TVL Change 30d (%)</label><input type="number" step="0.1" name="tvl_change_30d" placeholder="0"></div>
+            <div class="form-group"><label>Raise Total (USD)</label><input type="number" name="raise_total_usd" placeholder="0"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Last Round Size (USD)</label><input type="number" name="last_round_size_usd" placeholder="0"></div>
+            <div class="form-group"><label>Last Round Date</label><input type="date" name="last_round_date"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Unlock Next Date</label><input type="date" name="unlock_next_date"></div>
+            <div class="form-group"><label>Classification Confidence</label><input type="number" step="0.01" min="0" max="1" name="classification_confidence" placeholder="0–1"></div>
+          </div>
+          <div class="form-group">
+            <label>Enrichment Sources</label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <label class="pill-check"><input type="checkbox" name="enrichment_sources" value="rootdata"> RootData</label>
+              <label class="pill-check"><input type="checkbox" name="enrichment_sources" value="defillama"> DefiLlama</label>
+              <label class="pill-check"><input type="checkbox" name="enrichment_sources" value="coingecko"> CoinGecko</label>
+              <label class="pill-check"><input type="checkbox" name="enrichment_sources" value="twitter"> Twitter</label>
+              <label class="pill-check"><input type="checkbox" name="enrichment_sources" value="apollo"> Apollo</label>
+              <label class="pill-check"><input type="checkbox" name="enrichment_sources" value="hunter"> Hunter</label>
+            </div>
+          </div>
+          <div class="form-group"><label>Draft Opener</label><textarea name="draft_opener" rows="2" placeholder="Outreach opener draft..."></textarea></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('newDealModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Deal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // ─── Theme Toggle ───────────────────────────────
+    (function() {
+      const stored = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const theme = stored || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+      updateThemeIcon(theme);
+    })();
+
+    document.getElementById('themeToggle').addEventListener('click', function() {
+      const html = document.documentElement;
+      const current = html.getAttribute('data-theme') || 'dark';
+      const next = current === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+      updateThemeIcon(next);
+    });
+
+    function updateThemeIcon(theme) {
+      const btn = document.getElementById('themeToggle');
+      btn.innerHTML = theme === 'dark' ? '&#9788;' : '&#9790;';
+      btn.title = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+    }
+
+    // ─── API Helper ───────────────────────────────
+    async function api(method, path, body) {
+      const opts = { method, headers: { 'Content-Type': 'application/json' } };
+      if (body) opts.body = JSON.stringify(body);
+      const res = await fetch('/api/v1' + path, opts);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || `${res.status} error`);
+      return data;
+    }
+
+    // ─── Toast ────────────────────────────────────
+    function showToast(msg, type) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = 'toast ' + (type || 'success');
+      t.style.display = 'block';
+      setTimeout(() => t.style.display = 'none', 3000);
+    }
+
+    // ─── Modal ────────────────────────────────────
+    function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+    // ─── New Deal ─────────────────────────────────
+    async function submitNewDeal(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const body = {};
+      // Multi-value checkboxes
+      const multiFields = ['pillar_tags', 'enrichment_sources', 'partner_fit'];
+      // Number fields
+      const numFields = ['raise_size_usd','valuation_usd','position_size_usd','fund_aum_usd',
+        'market_cap_usd','fdv_usd','tvl_usd','tvl_change_30d','raise_total_usd',
+        'last_round_size_usd','plos_score','classification_confidence'];
+      // Boolean fields
+      const boolFields = ['exclusion_flag'];
+
+      fd.forEach((v, k) => {
+        if (multiFields.includes(k)) {
+          if (!body[k]) body[k] = [];
+          body[k].push(v);
+        } else if (numFields.includes(k)) {
+          body[k] = v ? parseFloat(v) : null;
+        } else if (boolFields.includes(k)) {
+          body[k] = true;
+        } else {
+          body[k] = v || null;
+        }
+      });
+      // Ensure bool false when unchecked
+      boolFields.forEach(k => { if (!(k in body)) body[k] = false; });
+      // Tags as list
+      if (body.tags) {
+        body.tags = body.tags.split(',').map(s => s.trim()).filter(Boolean);
+      }
+      try {
+        await api('POST', '/opportunities', body);
+        showToast('Deal created successfully', 'success');
+        closeModal('newDealModal');
+        e.target.reset();
+        setTimeout(() => window.location.href = window.location.href, 500);
+      } catch (err) {
+        showToast('Error: ' + err.message, 'error');
+      }
+      return false;
+    }
+
+    // ─── Collapsible sections ─────────────────────
+    document.addEventListener('click', function(e) {
+      const toggle = e.target.closest('.collapse-toggle');
+      if (!toggle) return;
+      const content = toggle.nextElementSibling;
+      const isOpen = content.classList.contains('open');
+      content.classList.toggle('open', !isOpen);
+      toggle.classList.toggle('open', !isOpen);
+    });
+
+    // ─── Confirm actions ──────────────────────────
+    document.querySelectorAll('[data-confirm]').forEach(function(el) {
+      el.addEventListener('click', function(e) {
+        if (!confirm(el.dataset.confirm)) e.preventDefault();
+      });
+    });
+
+    // ─── Nav click diagnostic & fallback ──────────
+    document.querySelectorAll('.sidebar-nav .nav-item').forEach(function(el) {
+      el.addEventListener('click', function(e) {
+        console.log('Nav clicked:', el.getAttribute('href'));
+        // Fallback: if something prevented default, force navigate
+        if (e.defaultPrevented) {
+          var href = el.getAttribute('href');
+          if (href && href !== '#') window.location.href = href;
+        }
+      });
+    });
+  </script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

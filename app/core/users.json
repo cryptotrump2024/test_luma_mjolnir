@@ -1,0 +1,61 @@
+{
+  "luis": {
+    "user_id": "luis",
+    "name": "Luis",
+    "email": "luis@lumadesk.com",
+    "title": "Managing Partner",
+    "signature": "Luis | Luma Capital",
+    "telegram_handle": "",
+    "calendar_link": "https://cal.com/luis",
+    "tone": "peer-to-peer operator. Confident, specific, non-templated.",
+    "pillar_specialties": [
+      "otc",
+      "primary",
+      "secondaries"
+    ],
+    "role": "principal",
+    "outbound_enabled": true,
+    "telegram_notifications": true,
+    "access_role": "admin",
+    "password_hash": "$2b$12$I1UT1UAQtP/AV3zd6V.qIOtri.FgwHmGWzHwGGJpsoi2l/0JDJRRS"
+  },
+  "martin": {
+    "user_id": "martin",
+    "name": "Martin",
+    "email": "martin@lumadesk.com",
+    "title": "Managing Partner",
+    "signature": "Martin | Luma Capital",
+    "telegram_handle": "",
+    "calendar_link": "https://cal.com/martin",
+    "tone": "peer-to-peer operator. Confident, specific, non-templated.",
+    "pillar_specialties": [
+      "otc",
+      "primary",
+      "secondaries"
+    ],
+    "role": "principal",
+    "outbound_enabled": true,
+    "telegram_notifications": true,
+    "access_role": "admin",
+    "password_hash": "$2b$12$WYO4bopm2PmwVrmCg2/2Euq40pP1BDvPjU36X8hOtZhvAZ4l9o9Cq"
+  },
+  "paul": {
+    "user_id": "paul",
+    "name": "Paul",
+    "email": "paul@lumadesk.com",
+    "title": "Deal Origination",
+    "signature": "Paul | Luma Capital",
+    "telegram_handle": "",
+    "calendar_link": "https://cal.com/paul",
+    "tone": "friendly, direct, relationship-focused",
+    "pillar_specialties": [
+      "lending",
+      "liquidation"
+    ],
+    "role": "triage",
+    "outbound_enabled": true,
+    "telegram_notifications": false,
+    "access_role": "editor",
+    "password_hash": "$2b$12$oJ8l4FZ9PLcymevAHo.fweUjIMJ4i40no85993.IyQzj0NmLre5Se"
+  }
+}

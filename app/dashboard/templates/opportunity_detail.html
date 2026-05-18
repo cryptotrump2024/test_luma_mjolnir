@@ -1,0 +1,612 @@
+{% extends "base.html" %}
+
+{% block title %}{{ opportunity.project_name }} — Luma DealFlow{% endblock %}
+{% block page_title %}Opportunity Detail{% endblock %}
+
+{% block content %}
+
+<!-- Breadcrumb -->
+<div style="margin-bottom: 16px;">
+  <a href="/opportunities" style="font-size: 12px; color: var(--text-muted);">&larr; Back to Opportunities</a>
+</div>
+
+<!-- Header Card -->
+<div class="card" style="margin-bottom: 20px;">
+  <div style="display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+    <div style="display: flex; align-items: center; gap: 16px;">
+      <div style="width: 48px; height: 48px; border-radius: 12px; background: linear-gradient(135deg, #f59e0b, #d97706); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; color: #fff;">
+        {{ opportunity.project_name[0] }}
+      </div>
+      <div>
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 4px;">
+          <h1 style="font-size: 22px; font-weight: 700; color: var(--text-primary);">{{ opportunity.project_name }}</h1>
+          <span class="badge badge-gray">{{ opportunity.ticker }}</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-muted); flex-wrap: wrap;">
+          {% if opportunity.type == 'project' %}<span class="badge badge-blue">Project</span>
+          {% elif opportunity.type == 'counterparty' %}<span class="badge badge-purple">Counter</span>
+          {% elif opportunity.type == 'fund' %}<span class="badge badge-green">Fund</span>
+          {% else %}<span class="badge badge-gray">{{ opportunity.type }}</span>{% endif %}
+          <span>&#8226;</span>
+          {% if opportunity.source == 'twitter' or opportunity.source == 'twitter_dm' %}
+            <span class="source-badge source-twitter">&#x1F426; Twitter</span>
+          {% elif opportunity.source == 'telegram_group' or opportunity.source == 'telegram_dm' %}
+            <span class="source-badge source-telegram">&#x2709; Telegram</span>
+          {% elif opportunity.source == 'email' %}
+            <span class="source-badge source-email">&#x2709; Email</span>
+          {% elif opportunity.source == 'web_form' %}
+            <span class="source-badge source-web_form">&#x1F4CB; Form</span>
+          {% elif opportunity.source == 'linkedin' %}
+            <span class="source-badge source-linkedin">&#x1F91D; LinkedIn</span>
+          {% elif opportunity.source == 'manual_paste' %}
+            <span class="source-badge source-manual">&#x1F4CB; Manual</span>
+          {% elif opportunity.source == 'outbound' %}
+            <span class="source-badge source-outbound">&#x1F3AF; Outbound</span>
+          {% else %}
+            <span class="source-badge source-manual">{{ opportunity.source }}</span>
+          {% endif %}
+          <span>&#8226;</span>
+          <span>ID: {{ opportunity.id }}</span>
+        </div>
+        <!-- Tags -->
+        <div style="display: flex; align-items: center; gap: 6px; margin-top: 8px; flex-wrap: wrap;">
+          {% if opportunity.priority %}
+            <span class="badge
+              {% if opportunity.priority == 'high' %}badge-red{% elif opportunity.priority == 'medium' %}badge-yellow{% else %}badge-gray{% endif %}
+            ">{{ opportunity.priority|upper }}</span>
+          {% endif %}
+          {% if opportunity.assigned_to %}
+            <span class="badge badge-amber" style="text-transform:capitalize;">{{ opportunity.assigned_to }}</span>
+          {% endif %}
+          {% if opportunity.status %}
+            <span class="badge badge-blue">{{ opportunity.status.replace('_', ' ').title() }}</span>
+          {% endif %}
+          {% if opportunity.tags %}
+            {% for tag in opportunity.tags %}
+              <span class="tag-pill tag-pill-gray">{{ tag }}</span>
+            {% endfor %}
+          {% endif %}
+          {% if opportunity.pillar_tags %}
+            {% for tag in opportunity.pillar_tags %}
+              <span class="tag-pill
+                {%- if tag in ('otc', 'rootdata') %} tag-pill-green
+                {%- elif tag in ('lending', 'defillama') %} tag-pill-blue
+                {%- elif tag in ('mm', 'coingecko') %} tag-pill-purple
+                {%- elif tag == 'liquidation' %} tag-pill-red
+                {%- elif tag in ('primary', 'twitter', 'apollo') %} tag-pill-cyan
+                {%- elif tag in ('secondaries', 'hunter') %} tag-pill-pink
+                {%- else %} tag-pill-gray
+                {%- endif -%}
+              ">{{ tag }}</span>
+            {% endfor %}
+          {% endif %}
+          {% if opportunity.enrichment_sources %}
+            {% for src in opportunity.enrichment_sources %}
+              <span class="tag-pill
+                {%- if src in ('rootdata',) %} tag-pill-green
+                {%- elif src in ('defillama',) %} tag-pill-blue
+                {%- elif src in ('coingecko',) %} tag-pill-purple
+                {%- elif src in ('twitter', 'apollo') %} tag-pill-cyan
+                {%- elif src in ('hunter',) %} tag-pill-pink
+                {%- else %} tag-pill-gray
+                {%- endif -%}
+              ">{{ src }}</span>
+            {% endfor %}
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 16px;">
+      <!-- PLOS Badge -->
+      <div style="text-align: center;">
+        <div style="font-size: 10px; font-weight: 600; color: var(--text-disabled); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">PLOS Score</div>
+        {% if opportunity.plos >= 7 %}
+          <span class="score-pill score-high" style="width: 48px; height: 48px; font-size: 18px;">{{ opportunity.plos }}</span>
+        {% elif opportunity.plos >= 4 %}
+          <span class="score-pill score-mid" style="width: 48px; height: 48px; font-size: 18px;">{{ opportunity.plos }}</span>
+        {% else %}
+          <span class="score-pill score-low" style="width: 48px; height: 48px; font-size: 18px;">{{ opportunity.plos }}</span>
+        {% endif %}
+      </div>
+
+      <!-- Route Badge -->
+      <div style="text-align: center;">
+        <div style="font-size: 10px; font-weight: 600; color: var(--text-disabled); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">Route</div>
+        {% if opportunity.route == 'principal' %}
+          <span class="badge badge-green" style="font-size: 14px; padding: 6px 14px;">Principal</span>
+        {% elif opportunity.route == 'triage' %}
+          <span class="badge badge-yellow" style="font-size: 14px; padding: 6px 14px;">Triage</span>
+        {% elif opportunity.route == 'archive' %}
+          <span class="badge badge-red" style="font-size: 14px; padding: 6px 14px;">Archive</span>
+        {% else %}
+          <span class="badge badge-gray" style="font-size: 14px; padding: 6px 14px;">{{ opportunity.route }}</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Action Buttons -->
+<div style="display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap;">
+  <button class="btn btn-secondary" onclick="triggerEnrich('{{ opportunity.id }}')">&#x1F9EA; Enrich</button>
+  <button class="btn btn-secondary" onclick="triggerScore('{{ opportunity.id }}')">&#x2605; Score</button>
+  <button class="btn btn-secondary" onclick="alert('Draft outreach requires Claude API key')">&#x270D; Draft Outreach</button>
+  <button class="btn btn-secondary" onclick="alert('Smartlead requires API key')">&#x1F4E4; Send to Smartlead</button>
+  <button class="btn btn-outline" onclick="toggleEditMode()">&#9998; Edit</button>
+  {% if user and user.access_role == 'admin' %}
+  <button class="btn btn-outline" style="margin-left: auto; color:var(--danger);" onclick="triggerArchive('{{ opportunity.id }}')">&#x1F5C4; Archive</button>
+  {% endif %}
+</div>
+
+<!-- Edit Form -->
+<div id="editForm" class="card" style="display:none; margin-bottom:20px;">
+  <div class="card-header"><div class="card-title">Edit Opportunity</div></div>
+  <div class="detail-grid" style="padding:16px;">
+    <!-- Basic Info -->
+    <div style="grid-column:1/-1; font-size:11px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:0.5px;">Basic Info</div>
+    <div class="form-group"><label>Project Name</label><input id="edit_project_name" value="{{ opportunity.project_name or '' }}"></div>
+    <div class="form-group"><label>Ticker</label><input id="edit_ticker_symbol" value="{{ opportunity.ticker or '' }}"></div>
+    <div class="form-group"><label>Lead Type</label>
+      <select id="edit_lead_type">
+        <option value="project" {% if opportunity.type=='project' %}selected{% endif %}>Project</option>
+        <option value="counterparty" {% if opportunity.type=='counterparty' %}selected{% endif %}>Counterparty</option>
+        <option value="fund" {% if opportunity.type=='fund' %}selected{% endif %}>Fund</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Source</label>
+      <select id="edit_source_channel">
+        <option value="manual_paste" {% if opportunity.source=='manual_paste' %}selected{% endif %}>Manual</option>
+        <option value="email" {% if opportunity.source=='email' %}selected{% endif %}>Email</option>
+        <option value="twitter" {% if opportunity.source=='twitter' %}selected{% endif %}>Twitter</option>
+        <option value="telegram_group" {% if opportunity.source=='telegram_group' %}selected{% endif %}>Telegram</option>
+        <option value="linkedin" {% if opportunity.source=='linkedin' %}selected{% endif %}>LinkedIn</option>
+        <option value="web_form" {% if opportunity.source=='web_form' %}selected{% endif %}>Web Form</option>
+        <option value="outbound" {% if opportunity.source=='outbound' %}selected{% endif %}>Outbound</option>
+      </select>
+    </div>
+
+    <!-- Assignment & Workflow -->
+    <div style="grid-column:1/-1; font-size:11px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:0.5px;margin-top:8px;">Assignment & Workflow</div>
+    <div class="form-group"><label>Assigned To</label>
+      <select id="edit_assigned_to">
+        <option value="" {% if not opportunity.assigned_to %}selected{% endif %}>— Unassigned —</option>
+        <option value="luis" {% if opportunity.assigned_to=='luis' %}selected{% endif %}>Luis</option>
+        <option value="martin" {% if opportunity.assigned_to=='martin' %}selected{% endif %}>Martin</option>
+        <option value="paul" {% if opportunity.assigned_to=='paul' %}selected{% endif %}>Paul</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Status</label>
+      <select id="edit_status">
+        <option value="" {% if not opportunity.status %}selected{% endif %}>—</option>
+        <option value="new" {% if opportunity.status=='new' %}selected{% endif %}>New</option>
+        <option value="screening" {% if opportunity.status=='screening' %}selected{% endif %}>Screening</option>
+        <option value="due_diligence" {% if opportunity.status=='due_diligence' %}selected{% endif %}>Due Diligence</option>
+        <option value="term_sheet" {% if opportunity.status=='term_sheet' %}selected{% endif %}>Term Sheet</option>
+        <option value="closed_won" {% if opportunity.status=='closed_won' %}selected{% endif %}>Closed Won</option>
+        <option value="closed_lost" {% if opportunity.status=='closed_lost' %}selected{% endif %}>Closed Lost</option>
+        <option value="paused" {% if opportunity.status=='paused' %}selected{% endif %}>Paused</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Priority</label>
+      <select id="edit_priority">
+        <option value="" {% if not opportunity.priority %}selected{% endif %}>—</option>
+        <option value="high" {% if opportunity.priority=='high' %}selected{% endif %}>High</option>
+        <option value="medium" {% if opportunity.priority=='medium' %}selected{% endif %}>Medium</option>
+        <option value="low" {% if opportunity.priority=='low' %}selected{% endif %}>Low</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Tags (comma-separated)</label><input id="edit_tags" value="{{ (opportunity.tags or []) | join(', ') }}"></div>
+
+    <!-- URLs -->
+    <div style="grid-column:1/-1; font-size:11px;font-weight:600;color:#f59e0b;text-transform:uppercase;letter-spacing:0.5px;">URLs & Socials</div>
+    <div class="form-group"><label>Website</label><input id="edit_website_url" value="{{ opportunity.website_url or '' }}"></div>
+    <div class="form-group"><label>Twitter Handle</label><input id="edit_twitter_handle" value="{{ opportunity.twitter_handle or '' }}"></div>
+    <div class="form-group"><label>Telegram Handle</label><input id="edit_telegram_handle" value="{{ opportunity.telegram_handle or '' }}"></div>
+    <div class="form-group"><label>Contact Telegram</label><input id="edit_contact_telegram" value="{{ opportunity.contact_telegram or '' }}"></div>
+
+    <!-- Financials -->
+    <div style="grid-column:1/-1; font-size:11px;font-weight:600;color:#f59e0b;text-transform:uppercase;letter-spacing:0.5px;">Financials</div>
+    <div class="form-group"><label>Raise Size (USD)</label><input id="edit_raise_size_usd" type="number" value="{{ opportunity.raise_size_usd or '' }}"></div>
+    <div class="form-group"><label>Valuation (USD)</label><input id="edit_valuation_usd" type="number" value="{{ opportunity.valuation_usd or '' }}"></div>
+    <div class="form-group"><label>Round Stage</label>
+      <select id="edit_round_stage">
+        <option value="" {% if not opportunity.round_stage %}selected{% endif %}>—</option>
+        <option value="pre-seed" {% if opportunity.round_stage=='pre-seed' %}selected{% endif %}>Pre-Seed</option>
+        <option value="seed" {% if opportunity.round_stage=='seed' %}selected{% endif %}>Seed</option>
+        <option value="series_a" {% if opportunity.round_stage=='series_a' %}selected{% endif %}>Series A</option>
+        <option value="strategic" {% if opportunity.round_stage=='strategic' %}selected{% endif %}>Strategic</option>
+        <option value="public" {% if opportunity.round_stage=='public' %}selected{% endif %}>Public</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Position Size (USD)</label><input id="edit_position_size_usd" type="number" value="{{ opportunity.position_size_usd or '' }}"></div>
+    <div class="form-group"><label>Token to Move</label><input id="edit_token_to_move" value="{{ opportunity.token_to_move or '' }}"></div>
+    <div class="form-group"><label>Fund AUM (USD)</label><input id="edit_fund_aum_usd" type="number" value="{{ opportunity.fund_aum_usd or '' }}"></div>
+
+    <!-- Contact -->
+    <div style="grid-column:1/-1; font-size:11px;font-weight:600;color:#f59e0b;text-transform:uppercase;letter-spacing:0.5px;">Contact</div>
+    <div class="form-group"><label>Contact Name</label><input id="edit_contact_name" value="{{ opportunity.contact_name or '' }}"></div>
+    <div class="form-group"><label>Contact Email</label><input id="edit_contact_email" value="{{ opportunity.contact_email or '' }}"></div>
+    <div class="form-group"><label>Contact Role</label>
+      <select id="edit_contact_role">
+        <option value="" {% if not opportunity.contact_role %}selected{% endif %}>—</option>
+        <option value="founder" {% if opportunity.contact_role=='founder' %}selected{% endif %}>Founder</option>
+        <option value="ceo" {% if opportunity.contact_role=='ceo' %}selected{% endif %}>CEO</option>
+        <option value="bd" {% if opportunity.contact_role=='bd' %}selected{% endif %}>BD</option>
+        <option value="partnerships" {% if opportunity.contact_role=='partnerships' %}selected{% endif %}>Partnerships</option>
+        <option value="treasury" {% if opportunity.contact_role=='treasury' %}selected{% endif %}>Treasury</option>
+        <option value="token" {% if opportunity.contact_role=='token' %}selected{% endif %}>Token</option>
+        <option value="other" {% if opportunity.contact_role=='other' %}selected{% endif %}>Other</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Urgency Signal</label>
+      <select id="edit_urgency_signal">
+        <option value="" {% if not opportunity.urgency_signal %}selected{% endif %}>—</option>
+        <option value="high" {% if opportunity.urgency_signal=='high' %}selected{% endif %}>High</option>
+        <option value="medium" {% if opportunity.urgency_signal=='medium' %}selected{% endif %}>Medium</option>
+        <option value="low" {% if opportunity.urgency_signal=='low' %}selected{% endif %}>Low</option>
+      </select>
+    </div>
+
+    <!-- Classification -->
+    <div style="grid-column:1/-1; font-size:11px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:0.5px;">Classification</div>
+    <div class="form-group" style="grid-column:1/-1;"><label>Pillar Tags (comma-separated)</label><input id="edit_pillar_tags" value="{{ (opportunity.pillar_tags or []) | join(', ') }}"></div>
+    <div class="form-group"><label>Mandate Summary</label><input id="edit_mandate_summary" value="{{ opportunity.mandate_summary or '' }}"></div>
+    <div class="form-group"><label>Raw Summary</label><input id="edit_raw_summary" value="{{ opportunity.raw_summary or '' }}"></div>
+    <div class="form-group" style="grid-column:1/-1;"><label>Raw Text</label><textarea id="edit_raw_text" rows="3">{{ opportunity.raw_text or '' }}</textarea></div>
+
+    <!-- Scoring -->
+    <div style="grid-column:1/-1; font-size:11px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:0.5px;">Scoring</div>
+    <div class="form-group"><label>PLOS Score</label><input id="edit_plos_score" type="number" step="0.1" min="0" max="10" value="{{ opportunity.plos or '' }}"></div>
+    <div class="form-group"><label>Route</label>
+      <select id="edit_route">
+        <option value="" {% if not opportunity.route %}selected{% endif %}>—</option>
+        <option value="principal" {% if opportunity.route=='principal' %}selected{% endif %}>Principal</option>
+        <option value="triage" {% if opportunity.route=='triage' %}selected{% endif %}>Triage</option>
+        <option value="archive" {% if opportunity.route=='archive' %}selected{% endif %}>Archive</option>
+      </select>
+    </div>
+    <div class="form-group"><label>PLOS Rationale</label><input id="edit_plos_rationale" value="{{ opportunity.plos_rationale or '' }}"></div>
+    <div class="form-group"><label>Exclusion Reason</label>
+      <select id="edit_exclusion_reason">
+        <option value="" {% if not opportunity.exclusion_reason %}selected{% endif %}>—</option>
+        <option value="pseudonymous_no_track_record" {% if opportunity.exclusion_reason=='pseudonymous_no_track_record' %}selected{% endif %}>Pseudonymous / No Track</option>
+        <option value="raise_too_small" {% if opportunity.exclusion_reason=='raise_too_small' %}selected{% endif %}>Raise Too Small</option>
+        <option value="no_pillar_fit" {% if opportunity.exclusion_reason=='no_pillar_fit' %}selected{% endif %}>No Pillar Fit</option>
+        <option value="sanctioned_jurisdiction" {% if opportunity.exclusion_reason=='sanctioned_jurisdiction' %}selected{% endif %}>Sanctioned Jurisdiction</option>
+        <option value="rug_history" {% if opportunity.exclusion_reason=='rug_history' %}selected{% endif %}>Rug History</option>
+        <option value="recently_closed_lost" {% if opportunity.exclusion_reason=='recently_closed_lost' %}selected{% endif %}>Recently Closed-Lost</option>
+        <option value="token_security_fail" {% if opportunity.exclusion_reason=='token_security_fail' %}selected{% endif %}>Token Security Fail</option>
+      </select>
+    </div>
+    <div class="form-group" style="flex-direction:row;align-items:center;gap:8px;"><label><input type="checkbox" id="edit_exclusion_flag" {% if opportunity.exclusion_flag %}checked{% endif %} style="width:auto;"> Excluded</label></div>
+
+    <!-- Enrichment -->
+    <div style="grid-column:1/-1; font-size:11px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:0.5px;">Enrichment Data</div>
+    <div class="form-group"><label>Enrichment Status</label>
+      <select id="edit_enrichment_status">
+        <option value="pending" {% if opportunity.enrichment_status=='pending' %}selected{% endif %}>Pending</option>
+        <option value="partial" {% if opportunity.enrichment_status=='partial' %}selected{% endif %}>Partial</option>
+        <option value="complete" {% if opportunity.enrichment_status=='complete' %}selected{% endif %}>Complete</option>
+        <option value="failed" {% if opportunity.enrichment_status=='failed' %}selected{% endif %}>Failed</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Outreach Status</label>
+      <select id="edit_outreach_status">
+        <option value="not_sent" {% if opportunity.outreach_status=='not_sent' %}selected{% endif %}>Not Sent</option>
+        <option value="sequenced" {% if opportunity.outreach_status=='sequenced' %}selected{% endif %}>Sequenced</option>
+        <option value="replied" {% if opportunity.outreach_status=='replied' %}selected{% endif %}>Replied</option>
+        <option value="opted_out" {% if opportunity.outreach_status=='opted_out' %}selected{% endif %}>Opted Out</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Outreach Variant</label>
+      <select id="edit_outreach_variant">
+        <option value="" {% if not opportunity.outreach_variant %}selected{% endif %}>—</option>
+        <option value="project" {% if opportunity.outreach_variant=='project' %}selected{% endif %}>Project</option>
+        <option value="counterparty" {% if opportunity.outreach_variant=='counterparty' %}selected{% endif %}>Counterparty</option>
+        <option value="fund" {% if opportunity.outreach_variant=='fund' %}selected{% endif %}>Fund</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Market Cap (USD)</label><input id="edit_market_cap_usd" type="number" value="{{ opportunity.market_cap_usd or '' }}"></div>
+    <div class="form-group"><label>FDV (USD)</label><input id="edit_fdv_usd" type="number" value="{{ opportunity.fdv_usd or '' }}"></div>
+    <div class="form-group"><label>TVL (USD)</label><input id="edit_tvl_usd" type="number" value="{{ opportunity.tvl_usd or '' }}"></div>
+    <div class="form-group"><label>TVL Change 30d (%)</label><input id="edit_tvl_change_30d" type="number" step="0.1" value="{{ opportunity.tvl_change_30d or '' }}"></div>
+    <div class="form-group"><label>Raise Total (USD)</label><input id="edit_raise_total_usd" type="number" value="{{ opportunity.raise_total_usd or '' }}"></div>
+    <div class="form-group"><label>Last Round Size (USD)</label><input id="edit_last_round_size_usd" type="number" value="{{ opportunity.last_round_size_usd or '' }}"></div>
+    <div class="form-group"><label>Last Round Date</label><input id="edit_last_round_date" type="date" value="{{ opportunity.last_round_date or '' }}"></div>
+    <div class="form-group"><label>Unlock Next Date</label><input id="edit_unlock_next_date" type="date" value="{{ opportunity.unlock_next_date or '' }}"></div>
+    <div class="form-group" style="grid-column:1/-1;"><label>Enrichment Sources (comma-separated)</label><input id="edit_enrichment_sources" value="{{ (opportunity.enrichment_sources or []) | join(', ') }}"></div>
+    <div class="form-group" style="grid-column:1/-1;"><label>Draft Opener</label><textarea id="edit_draft_opener" rows="2">{{ opportunity.draft_opener or '' }}</textarea></div>
+  </div>
+  <div style="padding:12px 16px; border-top:1px solid var(--border-secondary); display:flex; gap:8px; justify-content:flex-end;">
+    <button class="btn btn-outline" onclick="toggleEditMode()">Cancel</button>
+    <button class="btn btn-primary" onclick="saveEdit('{{ opportunity.id }}')">Save Changes</button>
+  </div>
+</div>
+
+<!-- Two Column Layout -->
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+  <div>
+    <!-- Raw Text -->
+    <div class="collapse-section">
+      <button class="collapse-toggle open">
+        <span>&#x1F4C4; Raw Deal Text</span>
+        <span class="chevron">&#9660;</span>
+      </button>
+      <div class="collapse-content open">
+        <div class="raw-text-block">{{ opportunity.raw_text }}</div>
+      </div>
+    </div>
+
+    <!-- Extracted Fields -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Extracted Fields</div>
+        <span class="badge badge-green">Parsed</span>
+      </div>
+      <div class="detail-grid">
+        <div class="detail-field">
+          <div class="detail-field-label">Raise Amount</div>
+          <div class="detail-field-value">{{ opportunity.extracted_fields.raise_amount }}</div>
+        </div>
+        <div class="detail-field">
+          <div class="detail-field-label">Valuation</div>
+          <div class="detail-field-value">{{ opportunity.extracted_fields.valuation }}</div>
+        </div>
+        <div class="detail-field">
+          <div class="detail-field-label">Token Type</div>
+          <div class="detail-field-value">{{ opportunity.extracted_fields.token_type }}</div>
+        </div>
+        <div class="detail-field">
+          <div class="detail-field-label">Stage</div>
+          <div class="detail-field-value">{{ opportunity.extracted_fields.stage }}</div>
+        </div>
+        <div class="detail-field">
+          <div class="detail-field-label">Team Size</div>
+          <div class="detail-field-value">{{ opportunity.extracted_fields.team_size }}</div>
+        </div>
+        <div class="detail-field">
+          <div class="detail-field-label">Chain</div>
+          <div class="detail-field-value">{{ opportunity.extracted_fields.chain }}</div>
+        </div>
+        <div class="detail-field">
+          <div class="detail-field-label">Launch Date</div>
+          <div class="detail-field-value">{{ opportunity.extracted_fields.launch_date }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Score Breakdown -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">PLOS Score Breakdown</div>
+        <span class="badge badge-amber">{{ opportunity.plos or '—' }}</span>
+      </div>
+      {% if opportunity.score_breakdown %}
+      <div class="bar-chart">
+        {% for dim, val in opportunity.score_breakdown.items() %}
+        <div class="bar-row">
+          <div class="bar-label">{{ dim.replace('_', ' ').title() }}</div>
+          <div class="bar-track">
+            <div class="bar-fill {% if val >= 7 %}green{% elif val >= 4 %}yellow{% else %}red{% endif %}" style="width: {{ val * 10 }}%;"></div>
+          </div>
+          <div class="bar-value">{{ val }}</div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div style="padding:24px; text-align:center; color:var(--text-disabled); font-size:13px;">Not scored yet.</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div>
+    <!-- Enrichment Data -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Enrichment Data</div>
+        <span class="badge badge-green">Completed</span>
+      </div>
+
+      <!-- Twitter -->
+      <div class="enrichment-card" style="margin-bottom: 12px;">
+        <div class="enrichment-card-header">
+          <div class="enrichment-card-title">&#x1F426; Twitter / X</div>
+          {% if opportunity.enrichment.twitter.handle and opportunity.enrichment.twitter.handle != '—' %}
+            <span class="badge badge-green">Hit</span>
+          {% else %}
+            <span class="badge badge-gray">No Data</span>
+          {% endif %}
+        </div>
+        <div class="enrichment-card-body">
+          <div class="field-row">
+            <span class="field-key">Handle</span>
+            <span class="field-val">{{ opportunity.enrichment.twitter.handle }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Market Data -->
+      <div class="enrichment-card" style="margin-bottom: 12px;">
+        <div class="enrichment-card-header">
+          <div class="enrichment-card-title">&#x1F4C8; Market Data</div>
+          {% if opportunity.enrichment.market_data.listed %}
+            <span class="badge badge-green">Listed</span>
+          {% else %}
+            <span class="badge badge-gray">No Data</span>
+          {% endif %}
+        </div>
+        <div class="enrichment-card-body">
+          <div class="field-row">
+            <span class="field-key">Market Cap</span>
+            <span class="field-val">{{ opportunity.enrichment.market_data.market_cap | usd }}</span>
+          </div>
+          <div class="field-row">
+            <span class="field-key">FDV</span>
+            <span class="field-val">{{ opportunity.enrichment.market_data.fdv | usd }}</span>
+          </div>
+          <div class="field-row">
+            <span class="field-key">TVL</span>
+            <span class="field-val">{{ opportunity.enrichment.market_data.tvl | usd }}</span>
+          </div>
+          <div class="field-row">
+            <span class="field-key">TVL Change 30d</span>
+            <span class="field-val">{% if opportunity.enrichment.market_data.tvl_change_30d is not none %}{{ opportunity.enrichment.market_data.tvl_change_30d }}%{% else %}—{% endif %}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Raise Data -->
+      <div class="enrichment-card">
+        <div class="enrichment-card-header">
+          <div class="enrichment-card-title">&#x1F4B0; Raise History</div>
+        </div>
+        <div class="enrichment-card-body">
+          <div class="field-row">
+            <span class="field-key">Total Raised</span>
+            <span class="field-val">{{ opportunity.enrichment.raise_data.raise_total | usd }}</span>
+          </div>
+          <div class="field-row">
+            <span class="field-key">Last Round</span>
+            <span class="field-val">{{ opportunity.enrichment.raise_data.last_round_size | usd }}</span>
+          </div>
+          <div class="field-row">
+            <span class="field-key">Last Round Date</span>
+            <span class="field-val">{{ opportunity.enrichment.raise_data.last_round_date }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contacts / Decision Makers -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Decision Makers</div>
+        <span class="badge badge-blue">{{ opportunity.contacts | length }} found</span>
+      </div>
+      {% for contact in opportunity.contacts %}
+      <div class="contact-card">
+        <div class="contact-avatar">{{ contact.name[0] }}</div>
+        <div class="contact-info">
+          <div class="contact-name">{{ contact.name }}</div>
+          <div class="contact-role">{{ contact.role }}</div>
+          <div class="contact-email">{{ contact.email }}</div>
+        </div>
+        <span class="badge badge-gray">{{ contact.source }}</span>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Outreach Sequence Preview -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Outreach Sequence Preview</div>
+        <span class="badge badge-blue">Draft</span>
+      </div>
+      <div class="sequence-step">
+        <div class="step-number">1</div>
+        <div class="step-content">
+          <div class="step-title">Warm Introduction</div>
+          <div class="step-desc">Hi {{ opportunity.contacts[0].name | default('there') }}, I noticed {{ opportunity.project_name }}'s work on cross-chain liquidity aggregation...</div>
+        </div>
+      </div>
+      <div class="sequence-step">
+        <div class="step-number">2</div>
+        <div class="step-content">
+          <div class="step-title">Value Proposition</div>
+          <div class="step-desc">We specialize in helping projects like {{ opportunity.project_name }} with market-making and liquidity solutions...</div>
+        </div>
+      </div>
+      <div class="sequence-step">
+        <div class="step-number">3</div>
+        <div class="step-content">
+          <div class="step-title">Follow-up</div>
+          <div class="step-desc">Wanted to follow up on my previous message. Would love to explore how we can support {{ opportunity.project_name }}...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% block extra_js %}
+<script>
+async function triggerEnrich(id) {
+  try { await api('POST', '/opportunities/' + id + '/enrich'); showToast('Enrichment queued', 'success'); setTimeout(()=>window.location.href = window.location.href,600); }
+  catch(e) { showToast('Error: ' + e.message, 'error'); }
+}
+async function triggerScore(id) {
+  try { await api('POST', '/opportunities/' + id + '/score'); showToast('Scoring complete', 'success'); setTimeout(()=>window.location.href = window.location.href,600); }
+  catch(e) { showToast('Error: ' + e.message, 'error'); }
+}
+async function triggerArchive(id) {
+  if (!confirm('Archive this deal?')) return;
+  try { await api('PATCH', '/opportunities/' + id, {route:'archive'}); showToast('Archived', 'success'); setTimeout(()=>window.location.href = window.location.href,400); }
+  catch(e) { showToast('Error: ' + e.message, 'error'); }
+}
+function toggleEditMode() {
+  const form = document.getElementById('editForm');
+  form.style.display = form.style.display === 'none' ? 'block' : 'none';
+}
+async function saveEdit(id) {
+  const val = (id) => { const el = document.getElementById(id); return el ? (el.value || null) : null; };
+  const num = (id) => { const v = val(id); return v ? parseFloat(v) : null; };
+  const arr = (id) => { const v = val(id); return v ? v.split(',').map(s=>s.trim()).filter(Boolean) : []; };
+  const body = {
+    project_name: val('edit_project_name'),
+    ticker_symbol: val('edit_ticker_symbol'),
+    lead_type: val('edit_lead_type'),
+    source_channel: val('edit_source_channel'),
+    website_url: val('edit_website_url'),
+    twitter_handle: val('edit_twitter_handle'),
+    telegram_handle: val('edit_telegram_handle'),
+    contact_telegram: val('edit_contact_telegram'),
+    raise_size_usd: num('edit_raise_size_usd'),
+    valuation_usd: num('edit_valuation_usd'),
+    round_stage: val('edit_round_stage'),
+    position_size_usd: num('edit_position_size_usd'),
+    token_to_move: val('edit_token_to_move'),
+    fund_aum_usd: num('edit_fund_aum_usd'),
+    contact_name: val('edit_contact_name'),
+    contact_email: val('edit_contact_email'),
+    contact_role: val('edit_contact_role'),
+    urgency_signal: val('edit_urgency_signal'),
+    pillar_tags: arr('edit_pillar_tags'),
+    mandate_summary: val('edit_mandate_summary'),
+    raw_summary: val('edit_raw_summary'),
+    raw_text: val('edit_raw_text'),
+    plos_score: num('edit_plos_score'),
+    route: val('edit_route'),
+    plos_rationale: val('edit_plos_rationale'),
+    exclusion_reason: val('edit_exclusion_reason'),
+    exclusion_flag: document.getElementById('edit_exclusion_flag').checked,
+    enrichment_status: val('edit_enrichment_status'),
+    outreach_status: val('edit_outreach_status'),
+    outreach_variant: val('edit_outreach_variant'),
+    market_cap_usd: num('edit_market_cap_usd'),
+    fdv_usd: num('edit_fdv_usd'),
+    tvl_usd: num('edit_tvl_usd'),
+    tvl_change_30d: num('edit_tvl_change_30d'),
+    raise_total_usd: num('edit_raise_total_usd'),
+    last_round_size_usd: num('edit_last_round_size_usd'),
+    last_round_date: val('edit_last_round_date'),
+    unlock_next_date: val('edit_unlock_next_date'),
+    enrichment_sources: arr('edit_enrichment_sources'),
+    draft_opener: val('edit_draft_opener'),
+    assigned_to: val('edit_assigned_to'),
+    status: val('edit_status'),
+    priority: val('edit_priority'),
+    tags: arr('edit_tags'),
+  };
+  try {
+    await api('PATCH', '/opportunities/' + id, body);
+    showToast('Changes saved successfully', 'success');
+    toggleEditMode(); // hide edit form immediately
+    // Refresh the page quietly after a short delay so user sees updated data
+    setTimeout(() => window.location.href = window.location.href, 1200);
+  } catch(e) {
+    showToast('Error: ' + e.message, 'error');
+  }
+}
+</script>
+{% endblock %}
+{% endblock %}
