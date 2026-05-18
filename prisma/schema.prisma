@@ -1,0 +1,425 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================
+// DATABASE 1: SIGNALS
+// ============================================
+model Signal {
+  id              String   @id @default(cuid())
+  signalId        String   @unique
+  dateDetected    DateTime @default(now())
+  type            SignalType
+  token           String
+  chain           Chain
+  estimatedSizeUsd Float?
+  source          String
+  sourceUrl       String?
+  strength        Int
+  notes           String?
+  status          SignalStatus @default(NEW)
+
+  opportunity     Opportunity?
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+// ============================================
+// DATABASE 2: OPPORTUNITIES
+// ============================================
+model Opportunity {
+  id                    String   @id @default(cuid())
+  opportunityId         String   @unique
+  dateQualified         DateTime @default(now())
+  token                 String
+  chain                 Chain
+  sellerType            SellerType
+  sellerName            String?
+  estimatedBlockSizeUsd Float?
+  dailyVolumeUsd        Float?
+  blockToVolumePct      Float?
+  dealTypeRecommended   DealType
+
+  treasuryScore         Int?
+  liquidityScore        Int?
+  unlockPressureScore   Int?
+  demandScore           Int?
+  feasibilityScore      Int?
+  totalScore            Int?
+
+  counterpartyDemand    DemandStatus @default(PENDING)
+  status                OpportunityStatus @default(QUALIFYING)
+  notes                 String?
+
+  sourceSignalId        String?  @unique
+  sourceSignal          Signal?  @relation(fields: [sourceSignalId], references: [id])
+  deal                  Deal?
+  matchedBuyers         CounterpartyMatch[]
+  outreaches            Outreach[]
+
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+}
+
+// ============================================
+// DATABASE 3: DEALS
+// ============================================
+model Deal {
+  id                String   @id @default(cuid())
+  dealId            String   @unique
+  dateOpened        DateTime @default(now())
+  token             String
+  dealType          DealType
+  seller            String?
+  buyer             String?
+  blockSizeUsd      Float?
+  discountPct       Float?
+  feeStructure      String?
+  feeAmountUsd      Float?
+  settlementMethod  SettlementMethod?
+  settlementVenue   String?
+  stage             DealStage @default(NEGOTIATING)
+  stageEnteredDate  DateTime @default(now())
+  daysInStage       Int      @default(0)
+  kycVerified       Boolean  @default(false)
+  custodyVerified   Boolean  @default(false)
+  notes             String?
+
+  sourceOpportunityId String? @unique
+  sourceOpportunity   Opportunity? @relation(fields: [sourceOpportunityId], references: [id])
+
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+// ============================================
+// DATABASE 4: COUNTERPARTIES
+// ============================================
+model Counterparty {
+  id                String   @id @default(cuid())
+  counterpartyId    String   @unique
+  name              String
+  type              CounterpartyType
+  tier              Int
+  preferredTokens   String[]
+  preferredChains   Chain[]
+  preferredSectors  String[]
+  capacityUsd       Float?
+  minBlockSizeUsd   Float?
+  maxBlockSizeUsd   Float?
+
+  liquidityCapacity     Int?
+  executionReliability  Int?
+  marketReputation      Int?
+  tokenCoverage         Int?
+  communicationSpeed    Int?
+  totalScore            Int?
+
+  contactName       String?
+  contactChannel    String?
+  lastContacted     DateTime?
+  relationshipWarmth RelationshipWarmth @default(NEW)
+  notes             String?
+
+  matches           CounterpartyMatch[]
+
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+// ============================================
+// DATABASE 5: ASSETS / TOKENS
+// ============================================
+model Asset {
+  id                  String   @id @default(cuid())
+  assetId             String   @unique
+  symbol              String   @unique
+  name                String?
+  chain               Chain
+  sector              String?
+  dailyVolumeUsd      Float?
+  marketCapUsd        Float?
+  price               Float?
+  exchangeCoverage    String[]
+  maxOtcBlock30Pct    Float?
+  activeMarketMakers  String[]
+  unlockScheduleUrl   String?
+  nextUnlockDate      DateTime?
+  nextUnlockSizeTokens Float?
+  nextUnlockSizeUsd   Float?
+  treasuryAddress     String?
+  lastUpdated         DateTime @default(now())
+  notes               String?
+
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
+
+// ============================================
+// DATABASE 6: CLIENTS
+// ============================================
+model Client {
+  id                    String   @id @default(cuid())
+  clientId              String   @unique
+  name                  String
+  type                  ClientType
+  treasurySizeUsd       Float?
+  stablecoinPct         Float?
+  nativeTokenPct        Float?
+  chain                 Chain?
+  sector                String?
+  relationshipStatus    RelationshipStatus @default(PROSPECT)
+  programType           ProgramType @default(NONE)
+  contactName           String?
+  lastInteraction       DateTime?
+  dealsCompleted        Int      @default(0)
+  totalRevenueFromClient Float?  @default(0)
+  notes                 String?
+
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+}
+
+// ============================================
+// DATABASE 7: STRATEGIC DEALS
+// ============================================
+model StrategicDeal {
+  id                  String   @id @default(cuid())
+  strategicId         String   @unique
+  projectName         String
+  stage               StrategicStage @default(SOURCING)
+  raiseSizeUsd        Float?
+  allocationUsd       Float?
+  structure           InvestmentStructure?
+  liquidityPath       Boolean  @default(false)
+  matchedInvestors    String[]
+  feeStructure        String?
+  deskHeadApproved    Boolean  @default(false)
+  status              String   @default("active")
+  notes               String?
+
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
+
+// ============================================
+// OUTREACH TRACKING
+// ============================================
+model Outreach {
+  id              String   @id @default(cuid())
+  outreachId      String   @unique
+  date            DateTime @default(now())
+  target          String
+  targetType      String
+  channel         String
+  messageType     String
+  context         String?
+  response        OutreachResponse @default(PENDING)
+  followUpDate    DateTime?
+  notes           String?
+
+  linkedOpportunityId String?
+  linkedOpportunity   Opportunity? @relation(fields: [linkedOpportunityId], references: [id])
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+// ============================================
+// COUNTERPARTY MATCH
+// ============================================
+model CounterpartyMatch {
+  id              String   @id @default(cuid())
+  opportunityId   String
+  counterpartyId  String
+  matchScore      Float?
+  matchReason     String?
+  status          String   @default("proposed")
+
+  opportunity     Opportunity  @relation(fields: [opportunityId], references: [id])
+  counterparty    Counterparty @relation(fields: [counterpartyId], references: [id])
+
+  createdAt       DateTime @default(now())
+
+  @@unique([opportunityId, counterpartyId])
+}
+
+// ============================================
+// DAILY INTELLIGENCE BRIEFS
+// ============================================
+model DailyBrief {
+  id                String   @id @default(cuid())
+  date              DateTime @unique
+  signalsDetected   Int      @default(0)
+  signalsScoring4Plus Int    @default(0)
+  newOppsQualified  Int      @default(0)
+  sourcesChecked    Int      @default(0)
+  apiFallbacks      Int      @default(0)
+  summary           String?
+
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+// ============================================
+// WEEKLY SCORECARDS
+// ============================================
+model WeeklyScorecard {
+  id                  String   @id @default(cuid())
+  weekStart           DateTime
+  weekEnd             DateTime
+  signalsDetected     Int      @default(0)
+  qualifiedDiscussions Int     @default(0)
+  outreachMessages    Int      @default(0)
+  dealsClosed         Int      @default(0)
+  feesCaptured        Float    @default(0)
+  liquidityRouted     Float    @default(0)
+  desk1Pct            Float?
+  desk2Pct            Float?
+  desk3Pct            Float?
+  notes               String?
+
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@unique([weekStart, weekEnd])
+}
+
+// ============================================
+// ENUMS
+// ============================================
+enum SignalType {
+  TOKEN_UNLOCK
+  VC_DISTRIBUTION
+  TREASURY_SHORTAGE
+  LISTING_PREP
+  EXCHANGE_INFLOW
+  MM_ROTATION
+  CAPITAL_FORMATION
+  GOVERNANCE_PROPOSAL
+  STABLECOIN_DEPEG
+  BRIDGE_ACTIVITY
+  TOKEN_BUYBACK
+  REGULATORY_FILING
+}
+
+enum Chain {
+  ETHEREUM
+  SOLANA
+  BASE
+  ARBITRUM
+}
+
+enum SignalStatus {
+  NEW
+  QUALIFIED
+  CONVERTED
+  STALE
+  NOISE
+}
+
+enum SellerType {
+  VC_FUND
+  DAO_TREASURY
+  PROJECT_TEAM
+  WHALE
+  MARKET_MAKER
+}
+
+enum DealType {
+  OTC_BLOCK
+  TOKEN_LOAN
+  STRUCTURED_LIQUIDATION
+  STRATEGIC_ALLOCATION
+}
+
+enum DemandStatus {
+  PENDING
+  CONFIRMED
+  NO_DEMAND
+}
+
+enum OpportunityStatus {
+  QUALIFYING
+  PRE_CHECK
+  STRUCTURING
+  NEGOTIATING
+  DEAD
+}
+
+enum DealStage {
+  NEGOTIATING
+  TERM_SHEET
+  SETTLEMENT
+  COMPLETED
+  FAILED
+}
+
+enum SettlementMethod {
+  EXCHANGE_INTERNAL
+  REGULATED_CUSTODIAN
+  ESCROW
+}
+
+enum CounterpartyType {
+  OTC_DESK
+  MARKET_MAKER
+  CREDIT_PROVIDER
+  EXECUTION_FIRM
+  EXCHANGE
+}
+
+enum RelationshipWarmth {
+  HOT
+  WARM
+  COLD
+  NEW
+}
+
+enum ClientType {
+  TOKEN_TREASURY
+  DAO
+  VC_FUND
+}
+
+enum RelationshipStatus {
+  PROSPECT
+  ENGAGED
+  ACTIVE_MANDATE
+  CHURNED
+}
+
+enum ProgramType {
+  NONE
+  OTC_ONLY
+  STRUCTURED_TREASURY_PROGRAM
+}
+
+enum StrategicStage {
+  SOURCING
+  DUE_DILIGENCE
+  STRUCTURING
+  FUNDRAISING
+  CLOSED
+}
+
+enum InvestmentStructure {
+  EQUITY
+  TOKEN
+  SAFT
+}
+
+enum OutreachResponse {
+  PENDING
+  POSITIVE
+  NEUTRAL
+  NEGATIVE
+  NO_RESPONSE
+}
